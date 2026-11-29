@@ -356,6 +356,42 @@ DEFINE_ACTION_FUNCTION cie420_terikan BEGIN
   END
 END
 
+// 5a. Trim SCS scripted caster waves in AR4004.BCS (4 -> 1 dwyumag) & AR8007.BCS (4 -> 1 dwkrmag).
+DEFINE_ACTION_FUNCTION cie420_trim_scripted_casters BEGIN
+  ACTION_IF FILE_EXISTS_IN_GAME ~ar4004.bcs~ BEGIN
+    OUTER_SET has_yumag = 0
+    COPY_EXISTING - ~ar4004.bcs~ nowhere
+      PATCH_IF (INDEX_BUFFER (CASE_INSENSITIVE EXACT_MATCH ~dwyumag1~) >= 0)
+            OR (INDEX_BUFFER (CASE_INSENSITIVE EXACT_MATCH ~dwyumag2~) >= 0)
+            OR (INDEX_BUFFER (CASE_INSENSITIVE EXACT_MATCH ~dwyumag4~) >= 0) BEGIN
+        SET has_yumag = 1
+      END
+    ACTION_IF has_yumag BEGIN
+      COPY_EXISTING ~ar4004.bcs~ ~override~
+        DECOMPILE_AND_PATCH BEGIN
+          REPLACE_TEXTUALLY CASE_INSENSITIVE ~^[ %TAB%]*CreateCreature[A-Za-z]*("dwyumag[124]"[^%LNL%%WNL%]*[%LNL%%WNL%]+~ ~~
+        END
+      BUT_ONLY
+    END
+  END
+  ACTION_IF FILE_EXISTS_IN_GAME ~ar8007.bcs~ BEGIN
+    OUTER_SET has_krmag = 0
+    COPY_EXISTING - ~ar8007.bcs~ nowhere
+      PATCH_IF (INDEX_BUFFER (CASE_INSENSITIVE EXACT_MATCH ~dwkrmag2~) >= 0)
+            OR (INDEX_BUFFER (CASE_INSENSITIVE EXACT_MATCH ~dwkrmag3~) >= 0)
+            OR (INDEX_BUFFER (CASE_INSENSITIVE EXACT_MATCH ~dwkrmag4~) >= 0) BEGIN
+        SET has_krmag = 1
+      END
+    ACTION_IF has_krmag BEGIN
+      COPY_EXISTING ~ar8007.bcs~ ~override~
+        DECOMPILE_AND_PATCH BEGIN
+          REPLACE_TEXTUALLY CASE_INSENSITIVE ~^[ %TAB%]*CreateCreature[A-Za-z]*("dwkrmag[234]"[^%LNL%%WNL%]*[%LNL%%WNL%]+~ ~~
+        END
+      BUT_ONLY
+    END
+  END
+END
+
 // 5. Trimmed spawns (AR5002.BCS + AR4001..4005/6001 INIs) + Ch. 1-6 regular stat/spell/XP upgrades.
 DEFINE_ACTION_FUNCTION cie420_upgrade_regulars BEGIN
   LAF cie_build_caster_script STR_VAR donor = ~DWSHEL0~ fallback_baf = ~cie5_priest_fb~ target = ~CIE4SPRI~ END
@@ -397,24 +433,54 @@ DEFINE_ACTION_FUNCTION cie420_upgrade_regulars BEGIN
   // AR3503 Wave 3 Spectral Knights (broken 100 XP / AC 7 / THAC0 15 / 1 APR in base game)
   LAF cie420_upgrade_cre INT_VAR xp = 650 hp = 68 ac = 2 thac0 = 10 apr = 2 lvl1 = 7 STR_VAR cre = ~SPKNIGHT~ END
 
-  // XP & combat stat balance table matching Ch. 2-6 curated cuts
-  LAF cie420_upgrade_cre INT_VAR xp = 2500 STR_VAR cre = ~WIGHTCLD~ END
-  LAF cie420_upgrade_cre INT_VAR xp = 1900 STR_VAR cre = ~ZOMBIEP~ END
-  LAF cie420_upgrade_cre INT_VAR xp = 2500 STR_VAR cre = ~TROLL~ END
-  LAF cie420_upgrade_cre INT_VAR xp = 2500 STR_VAR cre = ~TROLLT~ END
+  // Ch. 1 Vale of Shadows & Temple XP restoration (compensates thinned AR3101-AR3602 skeletons/shadows)
+  LAF cie420_upgrade_cre INT_VAR xp = 110  STR_VAR cre = ~KTSK1~    END
+  LAF cie420_upgrade_cre INT_VAR xp = 480  STR_VAR cre = ~VSSHADOW~ END
+  LAF cie420_upgrade_cre INT_VAR xp = 380  STR_VAR cre = ~VERBDEAD~ END
+  LAF cie420_upgrade_cre INT_VAR xp = 750  STR_VAR cre = ~SPGUARD~  END
+  LAF cie420_upgrade_cre INT_VAR xp = 900  STR_VAR cre = ~KTGST1~   END
+  LAF cie420_upgrade_cre INT_VAR xp = 2000 STR_VAR cre = ~KTWGTI1~  END
+
+  // Ch. 2 Dragon's Eye XP restoration & combat stat balance (restores full 100% Vanilla XP across AR4001-AR4005)
+  LAF cie420_upgrade_cre INT_VAR xp = 3200 STR_VAR cre = ~WIGHTCLD~ END
+  LAF cie420_upgrade_cre INT_VAR xp = 2400 STR_VAR cre = ~ZOMBIEP~  END
+  LAF cie420_upgrade_cre INT_VAR xp = 3000 STR_VAR cre = ~TROLL~    END
+  LAF cie420_upgrade_cre INT_VAR xp = 3000 STR_VAR cre = ~TROLLT~   END
   LAF cie420_upgrade_cre INT_VAR xp = 750  STR_VAR cre = ~BEETBOMB~ END
   LAF cie420_upgrade_cre INT_VAR xp = 3000 STR_VAR cre = ~DWTALONF~ END
   LAF cie420_upgrade_cre INT_VAR xp = 3000 STR_VAR cre = ~DWTALONM~ END
-  LAF cie420_upgrade_cre INT_VAR xp = 3000 STR_VAR cre = ~TALONAF~ END
-  LAF cie420_upgrade_cre INT_VAR xp = 3000 STR_VAR cre = ~TALONAM~ END
+  LAF cie420_upgrade_cre INT_VAR xp = 3000 STR_VAR cre = ~TALONAF~  END
+  LAF cie420_upgrade_cre INT_VAR xp = 3000 STR_VAR cre = ~TALONAM~  END
   LAF cie420_upgrade_cre INT_VAR xp = 2800 STR_VAR cre = ~UNDEADLT~ END
-  LAF cie420_upgrade_cre INT_VAR xp = 3000 STR_VAR cre = ~YUANTIP~ END
+  ACTION_FOR_EACH sh IN ~LMSHAM1~ ~LMSHAM2~ ~DWLSHA1~ ~DWLSHA2~ ~DWLSHA3~ ~DWLSHA4~ ~DWLSHA5~ ~DWLSHA6~ ~DWLSHA7~ ~DWLSHA8~ ~DWLSHA9~ ~DWLSHA10~ ~DWLSHA11~ ~DWLSHA12~ ~DWLMSHK1~ ~DWLMSHK2~ ~DWLMSHK3~ BEGIN
+    LAF cie420_upgrade_cre INT_VAR xp = 1600 STR_VAR cre = EVAL ~%sh%~ END
+  END
+  ACTION_FOR_EACH liz IN ~LM2HWTE~ ~LM2HWNA~ ~LM2HWLA~ BEGIN
+    LAF cie420_upgrade_cre INT_VAR xp = 950 STR_VAR cre = EVAL ~%liz%~ END
+  END
+  LAF cie420_upgrade_cre INT_VAR xp = 2800 STR_VAR cre = ~SPIDSW~ END
+  ACTION_FOR_EACH spid IN ~SPIDWR~ ~SPIDPH~ ~SPIDKID~ BEGIN
+    LAF cie420_upgrade_cre INT_VAR xp = 2200 STR_VAR cre = EVAL ~%spid%~ END
+  END
+  ACTION_FOR_EACH prs IN ~PRESIO~ ~CDPRESIO~ BEGIN
+    LAF cie420_upgrade_cre INT_VAR xp = 10000 STR_VAR cre = EVAL ~%prs%~ END
+  END
+  ACTION_FOR_EACH eld IN ~HIGHSUMM~ ~HIGHRITU~ ~HIGHBAPT~ ~ELDATHL~ ~ELDATHH~ BEGIN
+    LAF cie420_upgrade_cre INT_VAR xp = 4500 STR_VAR cre = EVAL ~%eld%~ END
+  END
+  LAF cie420_upgrade_cre INT_VAR xp = 5000 STR_VAR cre = ~HIGHARCH~ END
+  ACTION_FOR_EACH yp IN ~YUANTIP~ ~DWYUAN0~ ~DWYUAP1~ ~DWYUAP2~ ~DWYUAP3~ ~DWYUAP4~ ~DWYUAP5~ ~DWYUAP6~ ~DWYUAP7~ ~DWYUAP8~ ~DWYUAP9~ ~DWYUAP10~ ~DWYUAP11~ ~DWYUAP12~ ~DWYUAP13~ ~DWYUAP14~ BEGIN
+    LAF cie420_upgrade_cre INT_VAR xp = 3000 STR_VAR cre = EVAL ~%yp%~ END
+  END
+  ACTION_FOR_EACH yw IN ~YUANWAX~ ~YUANWBI~ ~YUANWSW~ BEGIN
+    LAF cie420_upgrade_cre INT_VAR xp = 2000 STR_VAR cre = EVAL ~%yw%~ END
+  END
 
   // Dragon's Eye Lv 4 & Lv 5: sharper Yuan-ti Elites + South Torture Chamber (High Torturer + Champions)
   ACTION_FOR_EACH cre IN ~YUAEWAX~ ~YUAEWBL~ ~YUAEWSW~ BEGIN
-    LAF cie420_upgrade_cre INT_VAR xp = 1800 hp = 68 ac = 1 thac0 = 9 apr = 2 lvl1 = 9 STR_VAR cre END
+    LAF cie420_upgrade_cre INT_VAR xp = 2500 hp = 68 ac = 1 thac0 = 9 apr = 2 lvl1 = 9 STR_VAR cre END
   END
-  LAF cie420_upgrade_cre INT_VAR xp = 1800 hp = 72 ac = 1 thac0 = 9 apr = 2 lvl1 = 9 STR_VAR cre = ~YUAEWBO~ END
+  LAF cie420_upgrade_cre INT_VAR xp = 2500 hp = 72 ac = 1 thac0 = 9 apr = 2 lvl1 = 9 STR_VAR cre = ~YUAEWBO~ END
 
   ACTION_FOR_EACH cre IN ~YUCHAMP~ ~CDYUCHAM~ BEGIN
     LAF cie420_upgrade_cre INT_VAR xp = 3800 hp = 94 ac = (0 - 1) thac0 = 7 apr = 3 lvl1 = 10 STR_VAR cre END
@@ -426,7 +492,7 @@ DEFINE_ACTION_FUNCTION cie420_upgrade_regulars BEGIN
       BUT_ONLY
     END
   END
-  LAF cie420_upgrade_cre INT_VAR xp = 4500 hp = 92 ac = (0 - 1) thac0 = 8 apr = 2 lvl1 = 10 STR_VAR cre = ~HIGHTORT~ END
+  LAF cie420_upgrade_cre INT_VAR xp = 7500 hp = 92 ac = (0 - 1) thac0 = 8 apr = 2 lvl1 = 10 STR_VAR cre = ~HIGHTORT~ END
   ACTION_IF FILE_EXISTS_IN_GAME ~hightort.cre~ BEGIN
     COPY_EXISTING ~hightort.cre~ ~override~
       PATCH_IF (BUFFER_LENGTH >= 0x2d4) BEGIN
@@ -514,7 +580,8 @@ DEFINE_ACTION_FUNCTION cie420_upgrade_regulars BEGIN
 
   LAF cie420_upgrade_cre INT_VAR xp = 11000 STR_VAR cre = ~MUMMYG~ END
   LAF cie420_upgrade_cre INT_VAR xp = 3500  STR_VAR cre = ~NEOOROGG~ END
-  LAF cie420_upgrade_cre INT_VAR xp = 5000  STR_VAR cre = ~DROWVAN~ END
+  LAF cie420_upgrade_cre INT_VAR xp = 350 hp = 32 STR_VAR cre = ~ORCEWBOW~ END
+  LAF cie420_upgrade_cre INT_VAR xp = 5500  STR_VAR cre = ~DROWVAN~ END
   ACTION_FOR_EACH c IN ~DWDROW0~ ~DWDROW1~ ~DWDROW2~ ~DWDROW3~ ~DWDROW4~ BEGIN
     LAF cie420_upgrade_cre INT_VAR xp = 5000 STR_VAR cre = EVAL ~%c%~ END
   END
@@ -522,7 +589,13 @@ DEFINE_ACTION_FUNCTION cie420_upgrade_regulars BEGIN
   LAF cie420_upgrade_cre INT_VAR xp = 9800 hp = 135 ac = (0 - 1) thac0 = 5 apr = 2 STR_VAR cre = ~GIANTFN~ END
   LAF cie420_upgrade_cre INT_VAR xp = 9500 hp = 105 ac = (0 - 2) thac0 = 7 apr = 2 STR_VAR cre = ~WYRM~ END
   LAF cie420_upgrade_cre INT_VAR xp = 9600 hp = 132 ac = (0 - 2) thac0 = 7 apr = 2 STR_VAR cre = ~BIKNIGHT~ END
-  LAF cie420_upgrade_cre INT_VAR xp = 13500 STR_VAR cre = ~KONTIK~ END
+  LAF cie420_upgrade_cre INT_VAR xp = 13500 STR_VAR cre = ~KONTIK~   END
+  LAF cie420_upgrade_cre INT_VAR xp = 6500  STR_VAR cre = ~WTSALF3~  END
+  LAF cie420_upgrade_cre INT_VAR xp = 2200  STR_VAR cre = ~WTICETRL~ END
+  LAF cie420_upgrade_cre INT_VAR xp = 1900  STR_VAR cre = ~WTSNOTRO~ END
+  LAF cie420_upgrade_cre INT_VAR xp = 1400  STR_VAR cre = ~WTICETR1~ END
+  LAF cie420_upgrade_cre INT_VAR xp = 1350  STR_VAR cre = ~WTYETI~   END
+  LAF cie420_upgrade_cre INT_VAR xp = 3500  STR_VAR cre = ~SAL8001~  END
   LAF cie420_upgrade_cre INT_VAR xp = 3800  STR_VAR cre = ~MINOTAUB~ END
   LAF cie420_upgrade_cre INT_VAR xp = 3600  STR_VAR cre = ~UMBERHLK~ END
 END
@@ -537,13 +610,13 @@ DEFINE_ACTION_FUNCTION cie420_repair_quest_counters BEGIN
       END
     BUT_ONLY
   END
-  // Dragon's Eye Lv 2 Talonite captives/area scripts: 7 active Talonite DVs remain (2 priests + 2 TROLLT + 3 Coven) -> >5 / <6
+  // Dragon's Eye Lv 2 Talonite captives/area scripts: 6 active Talonite DVs remain (1 priest + 2 TROLLT + 3 Coven) -> >4 / <5
   ACTION_FOR_EACH dlgn IN ~degenia~ ~dcallian~ ~dcapvil2~ ~dcapkid2~ BEGIN
     ACTION_IF FILE_EXISTS_IN_GAME ~%dlgn%.dlg~ BEGIN
       COPY_EXISTING ~%dlgn%.dlg~ ~override~
         DECOMPILE_AND_PATCH BEGIN
-          REPLACE_TEXTUALLY CASE_INSENSITIVE ~GlobalGT("SPRITE_IS_DEADTalonite","GLOBAL",[0-9]+)~ ~GlobalGT("SPRITE_IS_DEADTalonite","GLOBAL",5)~
-          REPLACE_TEXTUALLY CASE_INSENSITIVE ~GlobalLT("SPRITE_IS_DEADTalonite","GLOBAL",[0-9]+)~ ~GlobalLT("SPRITE_IS_DEADTalonite","GLOBAL",6)~
+          REPLACE_TEXTUALLY CASE_INSENSITIVE ~GlobalGT("SPRITE_IS_DEADTalonite","GLOBAL",[0-9]+)~ ~GlobalGT("SPRITE_IS_DEADTalonite","GLOBAL",4)~
+          REPLACE_TEXTUALLY CASE_INSENSITIVE ~GlobalLT("SPRITE_IS_DEADTalonite","GLOBAL",[0-9]+)~ ~GlobalLT("SPRITE_IS_DEADTalonite","GLOBAL",5)~
         END
       BUT_ONLY
     END
@@ -552,8 +625,8 @@ DEFINE_ACTION_FUNCTION cie420_repair_quest_counters BEGIN
     ACTION_IF FILE_EXISTS_IN_GAME ~%bcsn%.bcs~ BEGIN
       COPY_EXISTING ~%bcsn%.bcs~ ~override~
         DECOMPILE_AND_PATCH BEGIN
-          REPLACE_TEXTUALLY CASE_INSENSITIVE ~GlobalGT("SPRITE_IS_DEADTalonite","GLOBAL",[0-9]+)~ ~GlobalGT("SPRITE_IS_DEADTalonite","GLOBAL",5)~
-          REPLACE_TEXTUALLY CASE_INSENSITIVE ~GlobalLT("SPRITE_IS_DEADTalonite","GLOBAL",[0-9]+)~ ~GlobalLT("SPRITE_IS_DEADTalonite","GLOBAL",6)~
+          REPLACE_TEXTUALLY CASE_INSENSITIVE ~GlobalGT("SPRITE_IS_DEADTalonite","GLOBAL",[0-9]+)~ ~GlobalGT("SPRITE_IS_DEADTalonite","GLOBAL",4)~
+          REPLACE_TEXTUALLY CASE_INSENSITIVE ~GlobalLT("SPRITE_IS_DEADTalonite","GLOBAL",[0-9]+)~ ~GlobalLT("SPRITE_IS_DEADTalonite","GLOBAL",5)~
         END
       BUT_ONLY
     END
@@ -699,11 +772,13 @@ DEFINE_ACTION_FUNCTION cie420_build_squads BEGIN
   END
 
   LAF cie_build_caster_script STR_VAR donor = ~DWTGAC0~  fallback_baf = ~cie5_priest_fb~ target = ~CIE403~ END
-  LAF cie_build_caster_script STR_VAR donor = ~DWSHSH0~  fallback_baf = ~cie5_mage_fb~   target = ~CIE411~ END
+  LAF cie_build_caster_script STR_VAR donor = ~UDBANDOF~ fallback_baf = ~cie5_mage_fb~   target = ~CIE411~ END
   LAF cie_build_caster_script STR_VAR donor = ~UDDROW1~  fallback_baf = ~cie_fm_fb~      target = ~CIE4FM1~ END
   LAF cie_build_caster_script STR_VAR donor = ~DW#LDDR2~ fallback_baf = ~cie_cm_fb~      target = ~CIE4CM1~ END
   LAF cie_build_caster_script STR_VAR donor = ~DUHERO5~  fallback_baf = ~cie5_priest_fb~ target = ~CIE4DR1~ END
   LAF cie_build_caster_script STR_VAR donor = ~UDBANDOF~ fallback_baf = ~cie5_mage_fb~   target = ~CIE425~ END
+  LAF cie_build_caster_script STR_VAR donor = ~CAJSHA1~  fallback_baf = ~cie5_priest_fb~ target = ~CIE4LOL~ END
+  LAF cie_build_caster_script STR_VAR donor = ~DWUDDR2~  fallback_baf = ~cie_fm_fb~      target = ~CIE4BMS~ END
 
   OUTER_SET fc_scs = 0
   ACTION_IF FILE_EXISTS_IN_GAME ~cajsha1.bcs~ BEGIN
@@ -720,7 +795,7 @@ DEFINE_ACTION_FUNCTION cie420_build_squads BEGIN
   END
 
   // AR4002 Talonite Plague Coven (1x CIE401 Mother + 1x CIE402 Blight-Champion + 1x CIE403 Venom-Troll, DV=Talonite)
-  LAF cie420_create_elite INT_VAR tra_id = 4201 xp = 5500 hp = 72 ac = 2 thac0 = 12 apr = 1 str = 14 dex = 13 lvl1 = 8 class_id = 3 race_id = 1 anim_override = 0x6010
+  LAF cie420_create_elite INT_VAR tra_id = 4201 xp = 8000 hp = 72 ac = 2 thac0 = 12 apr = 1 str = 14 dex = 13 lvl1 = 8 class_id = 3 race_id = 1 anim_override = 0x6010
     STR_VAR target = ~CIE401~ donor = ~DWTALONF~ fallback = ~TALONAF~ look = ~TALONAF~ s_def = ~CIE403~ dv = ~Talonite~ END
   ACTION_IF FILE_EXISTS_IN_GAME ~cie401.cre~ BEGIN
     COPY_EXISTING ~cie401.cre~ ~override~
@@ -738,7 +813,7 @@ DEFINE_ACTION_FUNCTION cie420_build_squads BEGIN
     BUT_ONLY
   END
 
-  LAF cie420_create_elite INT_VAR tra_id = 4202 xp = 6500 hp = 86 ac = 1 thac0 = 9 apr = 2 str = 17 dex = 13 lvl1 = 7 lvl2 = 7 class_id = 8 race_id = 1 anim_override = 0x6000
+  LAF cie420_create_elite INT_VAR tra_id = 4202 xp = 9000 hp = 86 ac = 1 thac0 = 9 apr = 2 str = 17 dex = 13 lvl1 = 7 lvl2 = 7 class_id = 8 race_id = 1 anim_override = 0x6000
     STR_VAR target = ~CIE402~ donor = ~MYTOS~ fallback = ~TALONAM~ look = ~TALONAM~ s_def = ~CIE4FC1~ dv = ~Talonite~ END
   ACTION_IF FILE_EXISTS_IN_GAME ~cie402.cre~ BEGIN
     COPY_EXISTING ~cie402.cre~ ~override~
@@ -759,14 +834,14 @@ DEFINE_ACTION_FUNCTION cie420_build_squads BEGIN
     COPY_EXISTING ~trollt.cre~ ~override/cie403.cre~
       SAY NAME1 @4203
       SAY NAME2 @4203
-      LPF cie_set_core INT_VAR xp = 5000 hp = 88 ac = 3 thac0 = 10 apr = 2 str = 18 dex = 12 lvl1 = 8 lvl2 = 1 clear_items = 0
+      LPF cie_set_core INT_VAR xp = 7500 hp = 88 ac = 3 thac0 = 10 apr = 2 str = 18 dex = 12 lvl1 = 8 lvl2 = 1 clear_items = 0
         STR_VAR s_ovr = ~EFTROLG~ s_cls = ~~ s_rac = ~~ s_gen = ~~ s_def = ~CIE4MEL~ END
       WRITE_ASCII 0x280 ~Talonite~ #32
     BUT_ONLY
   END
 
   // AR4001 SW Spider Cave: CIE404 Broodmother Sword-Spider (replaces Bombardier Beetles & trash spiders)
-  LAF cie420_create_elite INT_VAR tra_id = 4204 xp = 4500 hp = 112 ac = 0 thac0 = 8 apr = 4 str = 18 dex = 14 lvl1 = 9 anim_override = 0x7a03
+  LAF cie420_create_elite INT_VAR tra_id = 4204 xp = 12000 hp = 112 ac = 0 thac0 = 8 apr = 4 str = 18 dex = 14 lvl1 = 9 anim_override = 0x7a03
     STR_VAR target = ~CIE404~ donor = ~SPIDSW~ fallback = ~SPIDPH~ look = ~SPIDSW~ s_def = ~CIE4MEL~ END
   ACTION_IF FILE_EXISTS_IN_GAME ~cie404.cre~ BEGIN
     COPY_EXISTING ~cie404.cre~ ~override~
@@ -776,7 +851,7 @@ DEFINE_ACTION_FUNCTION cie420_build_squads BEGIN
   END
 
   // AR4002 East Beetle Gallery: CIE405 Ancient Phase Matriarch (replaces 12 Bombardier Beetles)
-  LAF cie420_create_elite INT_VAR tra_id = 4205 xp = 6000 hp = 122 ac = (0 - 1) thac0 = 7 apr = 3 str = 18 dex = 14 lvl1 = 10 anim_override = 0x7a02
+  LAF cie420_create_elite INT_VAR tra_id = 4205 xp = 13500 hp = 122 ac = (0 - 1) thac0 = 7 apr = 3 str = 18 dex = 14 lvl1 = 10 anim_override = 0x7a02
     STR_VAR target = ~CIE405~ donor = ~SPIDPH~ fallback = ~SPIDSW~ look = ~SPIDPH~ s_ovr = ~PSPIDER~ s_def = ~CIE4MEL~ END
   ACTION_IF FILE_EXISTS_IN_GAME ~cie405.cre~ BEGIN
     COPY_EXISTING ~cie405.cre~ ~override~
@@ -786,7 +861,7 @@ DEFINE_ACTION_FUNCTION cie420_build_squads BEGIN
   END
 
   // AR4003 Crypt Hall: CIE406 Barrow Wight-Lord + CIE407 Risen Tomb-Necromancer (replaces 20 Cold Wights)
-  LAF cie420_create_elite INT_VAR tra_id = 4206 xp = 6500 hp = 108 ac = 0 thac0 = 7 apr = 8 str = 18 dex = 14 rcld = 100 lvl1 = 10 anim_override = 0xec10
+  LAF cie420_create_elite INT_VAR tra_id = 4206 xp = 12000 hp = 108 ac = 0 thac0 = 7 apr = 8 str = 18 dex = 14 rcld = 100 lvl1 = 10 anim_override = 0xec10
     STR_VAR target = ~CIE406~ donor = ~WIGHTCLD~ fallback = ~UNDEADLT~ look = ~WIGHTCLD~ s_def = ~CIE4MEL~ END
   ACTION_IF FILE_EXISTS_IN_GAME ~cie406.cre~ BEGIN
     COPY_EXISTING ~cie406.cre~ ~override~
@@ -796,7 +871,7 @@ DEFINE_ACTION_FUNCTION cie420_build_squads BEGIN
     BUT_ONLY
   END
 
-  LAF cie420_create_elite INT_VAR tra_id = 4207 xp = 6000 hp = 58 ac = 2 thac0 = 13 apr = 1 int = 17 dex = 14 rcld = 100 rsl = 40 rpi = 40 rmi = 40 lvl1 = 9 class_id = 1 anim_override = 0xe060
+  LAF cie420_create_elite INT_VAR tra_id = 4207 xp = 11000 hp = 58 ac = 2 thac0 = 13 apr = 1 int = 17 dex = 14 rcld = 100 rsl = 40 rpi = 40 rmi = 40 lvl1 = 9 class_id = 1 anim_override = 0xe060
     STR_VAR target = ~CIE407~ donor = ~DWKTSM0~ fallback = ~KTSMG2~ look = ~KTSMG2~ s_def = ~CIE411~ END
   ACTION_IF FILE_EXISTS_IN_GAME ~cie407.cre~ BEGIN
     COPY_EXISTING ~cie407.cre~ ~override~
@@ -813,7 +888,7 @@ DEFINE_ACTION_FUNCTION cie420_build_squads BEGIN
   END
 
   // AR5104 Labelas Tower Shadowed Arcane Circle (CIE410-412: 2x F/M Bladesinger, 1x Archmage, 1x C/M Lorekeeper)
-  LAF cie420_create_elite INT_VAR tra_id = 4210 xp = 11500 hp = 104 ac = (0 - 1) thac0 = 7 apr = 8 str = 17 dex = 16 lvl1 = 10 lvl2 = 11 class_id = 7 race_id = 2 anim_override = 0x6121
+  LAF cie420_create_elite INT_VAR tra_id = 4210 xp = 15000 hp = 104 ac = (0 - 1) thac0 = 7 apr = 8 str = 17 dex = 16 lvl1 = 10 lvl2 = 11 class_id = 7 race_id = 2 anim_override = 0x6121
     STR_VAR target = ~CIE410~ donor = ~DROWSPE~ fallback = ~SDELFSW5~ look = ~SDELFSW5~ s_def = ~CIE4FM1~ END
   ACTION_IF FILE_EXISTS_IN_GAME ~cie410.cre~ BEGIN
     COPY_EXISTING ~cie410.cre~ ~override~
@@ -831,26 +906,28 @@ DEFINE_ACTION_FUNCTION cie420_build_squads BEGIN
     BUT_ONLY
   END
 
-  LAF cie420_create_elite INT_VAR tra_id = 4211 xp = 13000 hp = 76 ac = 2 thac0 = 12 apr = 1 int = 18 dex = 15 lvl1 = 12 class_id = 1 race_id = 2 anim_override = 0x6221
+  LAF cie420_create_elite INT_VAR tra_id = 4211 xp = 16500 hp = 76 ac = 2 thac0 = 12 apr = 1 int = 18 dex = 15 lvl1 = 12 class_id = 1 race_id = 2 anim_override = 0x6221
     STR_VAR target = ~CIE411~ donor = ~DWSDEL0~ fallback = ~SDELFWZ1~ look = ~SDELFWZ1~ s_def = ~CIE411~ END
   ACTION_IF FILE_EXISTS_IN_GAME ~cie411.cre~ BEGIN
     COPY_EXISTING ~cie411.cre~ ~override~
+      REMOVE_KNOWN_SPELL ~SPWI605~
+      REMOVE_MEMORIZED_SPELL ~SPWI605~
       LPF cie420_ensure_item STR_VAR item = ~STAF02~ slot = ~WEAPON1~ equip = ~EQUIP~ END
       LPF cie420_ensure_item INT_VAR q1 = 1 undroppable = 0 STR_VAR item = ~POTN52~ slot = ~QITEM1~ END
       LPF cie420_ensure_spell INT_VAR lvl = 1 cnt = 3 STR_VAR spell = ~SPWI112~ stype = ~wizard~ END
       LPF cie420_ensure_spell INT_VAR lvl = 2 cnt = 2 STR_VAR spell = ~SPWI212~ stype = ~wizard~ END
-      LPF cie420_ensure_spell INT_VAR lvl = 3 cnt = 2 STR_VAR spell = ~SPWI302~ stype = ~wizard~ END
+      LPF cie420_ensure_spell INT_VAR lvl = 3 cnt = 1 STR_VAR spell = ~SPWI302~ stype = ~wizard~ END
       LPF cie420_ensure_spell INT_VAR lvl = 4 cnt = 1 STR_VAR spell = ~SPWI401~ stype = ~wizard~ END
       LPF cie420_ensure_spell INT_VAR lvl = 4 cnt = 2 STR_VAR spell = ~SPWI408~ stype = ~wizard~ END
       LPF cie420_ensure_spell INT_VAR lvl = 4 cnt = 1 STR_VAR spell = ~SPWI412~ stype = ~wizard~ END
+      LPF cie420_ensure_spell INT_VAR lvl = 5 cnt = 1 STR_VAR spell = ~SPWI504~ stype = ~wizard~ END
       LPF cie420_ensure_spell INT_VAR lvl = 5 cnt = 1 STR_VAR spell = ~SPWI508~ stype = ~wizard~ END
       LPF cie420_ensure_spell INT_VAR lvl = 5 cnt = 1 STR_VAR spell = ~SPWI513~ stype = ~wizard~ END
       LPF cie420_ensure_spell INT_VAR lvl = 5 cnt = 1 STR_VAR spell = ~SPWI523~ stype = ~wizard~ END
-      LPF cie420_ensure_spell INT_VAR lvl = 6 cnt = 1 STR_VAR spell = ~SPWI605~ stype = ~wizard~ END
     BUT_ONLY
   END
 
-  LAF cie420_create_elite INT_VAR tra_id = 4212 xp = 12500 hp = 88 ac = 0 thac0 = 9 apr = 1 int = 17 wis = 17 dex = 14 lvl1 = 10 lvl2 = 11 class_id = 14 race_id = 2 anim_override = 0x6021
+  LAF cie420_create_elite INT_VAR tra_id = 4212 xp = 15500 hp = 88 ac = 0 thac0 = 9 apr = 1 int = 17 wis = 17 dex = 14 lvl1 = 10 lvl2 = 11 class_id = 14 race_id = 2 anim_override = 0x6021
     STR_VAR target = ~CIE412~ donor = ~PRESIO~ fallback = ~DROWPM~ look = ~SDELFCL~ s_def = ~CIE4CM1~ END
   ACTION_IF FILE_EXISTS_IN_GAME ~cie412.cre~ BEGIN
     COPY_EXISTING ~cie412.cre~ ~override~
@@ -904,6 +981,82 @@ DEFINE_ACTION_FUNCTION cie420_build_squads BEGIN
       LPF cie420_ensure_spell INT_VAR lvl = 4 cnt = 1 STR_VAR spell = ~SPPR421~ stype = ~priest~ END
       LPF cie420_ensure_spell INT_VAR lvl = 5 cnt = 1 STR_VAR spell = ~SPPR503~ stype = ~priest~ END
       LPF cie420_ensure_spell INT_VAR lvl = 5 cnt = 1 STR_VAR spell = ~SPPR513~ stype = ~priest~ END
+    BUT_ONLY
+  END
+
+  // AR6002 Upper Dorn's Deep First-Bridge Drow Commanders (CIE418 Rift-Sorcerer, CIE419 Priestess of Lolth, CIE424 House Blademaster)
+  LAF cie420_create_elite INT_VAR tra_id = 4218 xp = 12000 hp = 68 ac = 2 thac0 = 13 apr = 1 int = 18 dex = 16 lvl1 = 11 mr = 68 class_id = 1 race_id = 2 anim_override = 0x6201
+    STR_VAR target = ~CIE418~ donor = ~DROWSOR~ fallback = ~DROWPM~ look = ~DROWSOR~ s_def = ~CIE4FM1~ END
+  ACTION_IF FILE_EXISTS_IN_GAME ~cie418.cre~ BEGIN
+    COPY_EXISTING ~cie418.cre~ ~override~
+      LPF cie420_ensure_item STR_VAR item = ~ROBEINV~ slot = ~ARMOR~ END
+      LPF cie420_ensure_item STR_VAR item = ~STAF02~  slot = ~WEAPON1~ equip = ~EQUIP~ END
+      LPF cie420_ensure_item INT_VAR q1 = 1 undroppable = 0 STR_VAR item = ~POTN52~ slot = ~QITEM1~ END
+      LPF cie420_ensure_spell INT_VAR lvl = 1 cnt = 3 STR_VAR spell = ~SPWI112~ stype = ~wizard~ END
+      LPF cie420_ensure_spell INT_VAR lvl = 2 cnt = 2 STR_VAR spell = ~SPWI212~ stype = ~wizard~ END
+      LPF cie420_ensure_spell INT_VAR lvl = 3 cnt = 1 STR_VAR spell = ~SPWI302~ stype = ~wizard~ END
+      LPF cie420_ensure_spell INT_VAR lvl = 3 cnt = 1 STR_VAR spell = ~SPWI304~ stype = ~wizard~ END
+      LPF cie420_ensure_spell INT_VAR lvl = 3 cnt = 1 STR_VAR spell = ~SPWI318~ stype = ~wizard~ END
+      LPF cie420_ensure_spell INT_VAR lvl = 4 cnt = 1 STR_VAR spell = ~SPWI406~ stype = ~wizard~ END
+      LPF cie420_ensure_spell INT_VAR lvl = 4 cnt = 1 STR_VAR spell = ~SPWI418~ stype = ~wizard~ END
+      LPF cie420_ensure_spell INT_VAR lvl = 4 cnt = 1 STR_VAR spell = ~SPWI427~ stype = ~wizard~ END
+      LPF cie420_ensure_spell INT_VAR lvl = 4 cnt = 1 STR_VAR spell = ~SPWI432~ stype = ~wizard~ END
+      LPF cie420_ensure_spell INT_VAR lvl = 5 cnt = 1 STR_VAR spell = ~SPWI523~ stype = ~wizard~ END
+      LPF cie420_ensure_spell INT_VAR lvl = 5 cnt = 1 STR_VAR spell = ~SPWI524~ stype = ~wizard~ END
+    BUT_ONLY
+  END
+
+  LAF cie420_create_elite INT_VAR tra_id = 4219 xp = 12000 hp = 88 ac = (0 - 1) thac0 = 9 apr = 1 wis = 18 dex = 15 lvl1 = 11 mr = 68 class_id = 3 race_id = 2 anim_override = 0x6011
+    STR_VAR target = ~CIE419~ donor = ~DWYUAP2~ fallback = ~SDELFCL~ look = ~DROWPM~ s_def = ~CIE4LOL~ END
+  ACTION_IF FILE_EXISTS_IN_GAME ~cie419.cre~ BEGIN
+    COPY_EXISTING ~cie419.cre~ ~override~
+      WRITE_BYTE 0x272 2
+      WRITE_BYTE 0x275 2
+      REMOVE_KNOWN_SPELLS
+      REMOVE_MEMORIZED_SPELLS
+      LPF cie420_ensure_item STR_VAR item = ~CHAN05~ slot = ~ARMOR~ END
+      LPF cie420_ensure_item STR_VAR item = ~SHLD04~ slot = ~SHIELD~ END
+      LPF cie420_ensure_item STR_VAR item = ~HELM01~ slot = ~HELMET~ END
+      LPF cie420_ensure_item STR_VAR item = ~BLUN05~ slot = ~WEAPON1~ equip = ~EQUIP~ END
+      LPF cie420_ensure_item INT_VAR q1 = 1 undroppable = 0 STR_VAR item = ~POTN52~ slot = ~QITEM1~ END
+      LPF cie420_ensure_spell INT_VAR lvl = 1 cnt = 1 STR_VAR spell = ~SPPR101~ stype = ~priest~ END
+      LPF cie420_ensure_spell INT_VAR lvl = 1 cnt = 1 STR_VAR spell = ~SPPR102~ stype = ~priest~ END
+      LPF cie420_ensure_spell INT_VAR lvl = 1 cnt = 1 STR_VAR spell = ~SPPR111~ stype = ~priest~ END
+      LPF cie420_ensure_spell INT_VAR lvl = 2 cnt = 1 STR_VAR spell = ~SPPR208~ stype = ~priest~ END
+      LPF cie420_ensure_spell INT_VAR lvl = 2 cnt = 1 STR_VAR spell = ~SPPR214~ stype = ~priest~ END
+      LPF cie420_ensure_spell INT_VAR lvl = 3 cnt = 1 STR_VAR spell = ~SPPR301~ stype = ~priest~ END
+      LPF cie420_ensure_spell INT_VAR lvl = 3 cnt = 1 STR_VAR spell = ~SPPR314~ stype = ~priest~ END
+      LPF cie420_ensure_spell INT_VAR lvl = 3 cnt = 1 STR_VAR spell = ~SPPR316~ stype = ~priest~ END
+      LPF cie420_ensure_spell INT_VAR lvl = 4 cnt = 1 STR_VAR spell = ~SPPR403~ stype = ~priest~ END
+      LPF cie420_ensure_spell INT_VAR lvl = 4 cnt = 1 STR_VAR spell = ~SPPR406~ stype = ~priest~ END
+      LPF cie420_ensure_spell INT_VAR lvl = 4 cnt = 1 STR_VAR spell = ~SPPR411~ stype = ~priest~ END
+      LPF cie420_ensure_spell INT_VAR lvl = 4 cnt = 1 STR_VAR spell = ~SPPR416~ stype = ~priest~ END
+      LPF cie420_ensure_spell INT_VAR lvl = 4 cnt = 1 STR_VAR spell = ~SPPR421~ stype = ~priest~ END
+      LPF cie420_ensure_spell INT_VAR lvl = 5 cnt = 1 STR_VAR spell = ~SPPR511~ stype = ~priest~ END
+      LPF cie420_ensure_spell INT_VAR lvl = 5 cnt = 1 STR_VAR spell = ~SPPR512~ stype = ~priest~ END
+    BUT_ONLY
+  END
+
+  LAF cie420_create_elite INT_VAR tra_id = 4224 xp = 12000 hp = 108 ac = (0 - 2) thac0 = 5 apr = 8 str = 18 str_ex = 76 int = 16 dex = 17 lvl1 = 10 lvl2 = 11 mr = 68 class_id = 7 race_id = 2 anim_override = 0x6301
+    STR_VAR target = ~CIE424~ donor = ~DWDROW0~ fallback = ~DROWSPE~ look = ~DWDROW0~ s_def = ~CIE4BMS~ END
+  ACTION_IF FILE_EXISTS_IN_GAME ~cie424.cre~ BEGIN
+    COPY_EXISTING ~cie424.cre~ ~override~
+      REMOVE_KNOWN_SPELL ~SPWI302~
+      REMOVE_MEMORIZED_SPELL ~SPWI302~
+      LPF cie420_ensure_item STR_VAR item = ~CHAN05~ slot = ~ARMOR~ END
+      LPF cie420_ensure_item STR_VAR item = ~SW1H05~ slot = ~WEAPON1~ equip = ~EQUIP~ END
+      LPF cie420_ensure_item INT_VAR q1 = 1 undroppable = 0 STR_VAR item = ~EXTHEAL~ slot = ~QITEM1~ END
+      LPF cie420_ensure_item INT_VAR q1 = 1 STR_VAR item = EVAL ~%ptn_spd%~ slot = ~QITEM2~ END
+      LPF cie420_ensure_spell INT_VAR lvl = 1 cnt = 1 STR_VAR spell = ~SPWI102~ stype = ~wizard~ END
+      LPF cie420_ensure_spell INT_VAR lvl = 1 cnt = 2 STR_VAR spell = ~SPWI118~ stype = ~wizard~ END
+      LPF cie420_ensure_spell INT_VAR lvl = 2 cnt = 1 STR_VAR spell = ~SPWI211~ stype = ~wizard~ END
+      LPF cie420_ensure_spell INT_VAR lvl = 2 cnt = 2 STR_VAR spell = ~SPWI212~ stype = ~wizard~ END
+      LPF cie420_ensure_spell INT_VAR lvl = 2 cnt = 1 STR_VAR spell = ~SPWI220~ stype = ~wizard~ END
+      LPF cie420_ensure_spell INT_VAR lvl = 3 cnt = 1 STR_VAR spell = ~SPWI305~ stype = ~wizard~ END
+      LPF cie420_ensure_spell INT_VAR lvl = 3 cnt = 1 STR_VAR spell = ~SPWI306~ stype = ~wizard~ END
+      LPF cie420_ensure_spell INT_VAR lvl = 3 cnt = 1 STR_VAR spell = ~SPWI318~ stype = ~wizard~ END
+      LPF cie420_ensure_spell INT_VAR lvl = 4 cnt = 1 STR_VAR spell = ~SPWI401~ stype = ~wizard~ END
+      LPF cie420_ensure_spell INT_VAR lvl = 4 cnt = 1 STR_VAR spell = ~SPWI431~ stype = ~wizard~ END
     BUT_ONLY
   END
 
@@ -976,7 +1129,7 @@ DEFINE_ACTION_FUNCTION cie420_build_squads BEGIN
   END
 
   // AR7005 Wyrm's Tooth Glacier Cave: CIE422 Ancient Glacier-Troll (replaces 34 Snow/Ice Trolls & Yetis)
-  LAF cie420_create_elite INT_VAR tra_id = 4222 xp = 14000 hp = 156 ac = (0 - 2) thac0 = 5 apr = 3 str = 19 dex = 14 rcld = 100 lvl1 = 14 anim_override = 0xe0c0
+  LAF cie420_create_elite INT_VAR tra_id = 4222 xp = 24000 hp = 156 ac = (0 - 2) thac0 = 5 apr = 3 str = 19 dex = 14 rcld = 100 lvl1 = 14 anim_override = 0xe0c0
     STR_VAR target = ~CIE422~ donor = ~WTSNOTRO~ fallback = ~WTICETRL~ look = ~WTSNOTRO~ s_ovr = ~EFTROLG~ s_def = ~CIE4BERS~ END
   ACTION_IF FILE_EXISTS_IN_GAME ~cie422.cre~ BEGIN
     COPY_EXISTING ~cie422.cre~ ~override~
@@ -986,7 +1139,7 @@ DEFINE_ACTION_FUNCTION cie420_build_squads BEGIN
   END
 
   // AR8009 Lower Dorn's Deep Labyrinth: CIE423 Labyrinth Minotaur-Lord (replaces 18 Minotaurs/Umber Hulks)
-  LAF cie420_create_elite INT_VAR tra_id = 4223 xp = 15000 hp = 168 ac = (0 - 3) thac0 = 4 apr = 3 str = 19 dex = 14 mr = 15 lvl1 = 15 anim_override = 0xe070
+  LAF cie420_create_elite INT_VAR tra_id = 4223 xp = 28000 hp = 168 ac = (0 - 3) thac0 = 4 apr = 3 str = 19 dex = 14 mr = 15 lvl1 = 15 anim_override = 0xe070
     STR_VAR target = ~CIE423~ donor = ~MINLRD~ fallback = ~MINOTAUB~ look = ~MINOTAUB~ s_def = ~CIE4BERS~ END
   ACTION_IF FILE_EXISTS_IN_GAME ~cie423.cre~ BEGIN
     COPY_EXISTING ~cie423.cre~ ~override~
@@ -997,7 +1150,7 @@ DEFINE_ACTION_FUNCTION cie420_build_squads BEGIN
   END
 
   // AR8007 Marketh's Kraken Society Operatives (CIE425-427: Archmage + F/M Bodyguard + 2x F/T Nightblades)
-  LAF cie420_create_elite INT_VAR tra_id = 4225 xp = 16500 hp = 88 ac = 0 thac0 = 11 apr = 1 int = 18 dex = 15 lvl1 = 13 mr = 20 class_id = 1 race_id = 2 anim_override = 0x6201
+  LAF cie420_create_elite INT_VAR tra_id = 4225 xp = 25000 hp = 88 ac = 0 thac0 = 11 apr = 1 int = 18 dex = 15 lvl1 = 13 mr = 20 class_id = 1 race_id = 2 anim_override = 0x6201
     STR_VAR target = ~CIE425~ donor = ~DWDROW0~ fallback = ~DROWSOR~ look = ~DROWSOR~ s_def = ~CIE425~ END
   ACTION_IF FILE_EXISTS_IN_GAME ~cie425.cre~ BEGIN
     COPY_EXISTING ~cie425.cre~ ~override~
@@ -1018,7 +1171,7 @@ DEFINE_ACTION_FUNCTION cie420_build_squads BEGIN
     BUT_ONLY
   END
 
-  LAF cie420_create_elite INT_VAR tra_id = 4226 xp = 15500 hp = 118 ac = (0 - 2) thac0 = 5 apr = 8 str = 18 dex = 16 lvl1 = 11 lvl2 = 12 class_id = 7 race_id = 1 anim_override = 0x6100
+  LAF cie420_create_elite INT_VAR tra_id = 4226 xp = 24000 hp = 118 ac = (0 - 2) thac0 = 5 apr = 8 str = 18 dex = 16 lvl1 = 11 lvl2 = 12 class_id = 7 race_id = 1 anim_override = 0x6100
     STR_VAR target = ~CIE426~ donor = ~DROWSPE~ fallback = ~TARNSEN~ look = ~TARNSEN~ s_def = ~CIE4FM1~ END
   ACTION_IF FILE_EXISTS_IN_GAME ~cie426.cre~ BEGIN
     COPY_EXISTING ~cie426.cre~ ~override~
@@ -1037,7 +1190,7 @@ DEFINE_ACTION_FUNCTION cie420_build_squads BEGIN
     BUT_ONLY
   END
 
-  LAF cie420_create_elite INT_VAR tra_id = 4227 xp = 14500 hp = 106 ac = 1 thac0 = 6 apr = 8 str = 17 dex = 18 lvl1 = 11 lvl2 = 12 class_id = 9 race_id = 1 anim_override = 0x6300
+  LAF cie420_create_elite INT_VAR tra_id = 4227 xp = 22500 hp = 106 ac = 1 thac0 = 6 apr = 8 str = 17 dex = 18 lvl1 = 11 lvl2 = 12 class_id = 9 race_id = 1 anim_override = 0x6300
     STR_VAR target = ~CIE427~ donor = ~SETHH~ fallback = ~LDDTHIE3~ look = ~LDDTHIE3~ s_def = ~CIE4TH0~ END
   ACTION_IF FILE_EXISTS_IN_GAME ~cie427.cre~ BEGIN
     COPY_EXISTING ~cie427.cre~ ~override~
@@ -1076,7 +1229,7 @@ DEFINE_ACTION_FUNCTION cie420_build_squads BEGIN
     END
   END
 
-  ACTION_FOR_EACH area IN ~ar4001~ ~ar4002~ ~ar4003~ ~ar5104~ ~ar5403~ ~ar6003~ ~ar7004~ ~ar7005~ ~ar8007~ ~ar8009~ BEGIN
+  ACTION_FOR_EACH area IN ~ar4001~ ~ar4002~ ~ar4003~ ~ar5104~ ~ar5403~ ~ar6002~ ~ar6003~ ~ar7004~ ~ar7005~ ~ar8007~ ~ar8009~ BEGIN
     LAF cie_place_area_actors STR_VAR folder = ~actors_420~ area END
   END
 END
@@ -1087,11 +1240,12 @@ DEFINE_ACTION_FUNCTION cie_main_campaign BEGIN
   LAF cie420_kresselack_waves END
   LAF cie420_terikan END
   LAF cie_main_disable_fillers END
+  LAF cie420_trim_scripted_casters END
   LAF cie420_upgrade_regulars END
   LAF cie420_fix_quests_and_spawns END
   LAF cie420_upgrade_kaylessa END
   LAF cie420_build_squads END
-  PRINT ~chriz-iwd-encounters: Main campaign overhaul v0.3.4 applied (recalibrated stats & undroppable gear, AR3503 48s/54s wave pacing & callouts, 100% Bombardier Beetle replacement, deeper Ch.2-6 thinning, Yuan-ti/Torturer upgrades, and lone apex monsters).~
+  PRINT ~chriz-iwd-encounters: Main campaign overhaul v0.3.6 applied (3-layer caster-cluster rebalance, AR6002 Drow first-bridge command squad, Ch. 1-6 full XP parity, AR3503 wave pacing, and quest counter safeguards).~
 END
 
 // 9. Hotpatch component 425: idempotent repair for v0.3.0-v0.3.3 quest counters & AR4002/AR5403 squad flags.
@@ -1156,5 +1310,106 @@ DEFINE_ACTION_FUNCTION cie_quest_counter_hotfix BEGIN
       END
     END
   END
-  PRINT ~chriz-iwd-encounters: Quest kill counters repaired (DKAYLESS >11, Talonite >5/<6, 8001_Salamanders >8, 8008_Salamanders >4, AR4002/AR5403 quest-DV flags preserved).~
+  PRINT ~chriz-iwd-encounters: Quest kill counters repaired (DKAYLESS >11, Talonite >4/<5, 8001_Salamanders >8, 8008_Salamanders >4, AR4002/AR5403 quest-DV flags preserved).~
+END
+
+// 10. Hotpatch component 426: idempotent tail update for v0.3.4/v0.3.5 installs (3-layer caster-cluster trim,
+// AR6002 Drow first-bridge command squad, Ch. 1-6 XP parity, and optional HoW caster trim).
+DEFINE_ACTION_FUNCTION cie_caster_clusters_hotfix BEGIN
+  LAF cie420_trim_scripted_casters END
+  LAF cie420_upgrade_regulars END
+  LAF cie420_repair_quest_counters END
+
+  ACTION_IF FILE_EXISTS_IN_GAME ~ar4002.are~ BEGIN
+    COPY_EXISTING ~ar4002.are~ ~override~
+      LPF cie_disable_actor_at INT_VAR tx = 1274 ty = 1989 STR_VAR guard_prefix = ~CIE4~ END
+    BUT_ONLY
+  END
+  ACTION_IF FILE_EXISTS_IN_GAME ~ar4004.are~ BEGIN
+    COPY_EXISTING ~ar4004.are~ ~override~
+      LPF cie_disable_actor_at INT_VAR tx = 3223 ty = 1903 STR_VAR guard_prefix = ~CIE4~ END
+    BUT_ONLY
+  END
+  ACTION_IF FILE_EXISTS_IN_GAME ~ar4005.are~ BEGIN
+    COPY_EXISTING ~ar4005.are~ ~override~
+      LPF cie_disable_actor_at INT_VAR tx = 1080 ty = 1130 STR_VAR guard_prefix = ~CIE4~ END
+      LPF cie_disable_actor_at INT_VAR tx = 1130 ty = 940  STR_VAR guard_prefix = ~CIE4~ END
+      LPF cie_disable_actor_at INT_VAR tx = 1475 ty = 1000 STR_VAR guard_prefix = ~CIE4~ END
+      LPF cie_disable_actor_at INT_VAR tx = 1455 ty = 1130 STR_VAR guard_prefix = ~CIE4~ END
+    BUT_ONLY
+  END
+  ACTION_IF FILE_EXISTS_IN_GAME ~ar5104.are~ BEGIN
+    COPY_EXISTING ~ar5104.are~ ~override~
+      LPF cie_disable_actor_at INT_VAR tx = 644 ty = 520 STR_VAR guard_prefix = ~CIE4~ END
+      LPF cie_disable_actor_at INT_VAR tx = 669 ty = 550 STR_VAR guard_prefix = ~CIE4~ END
+      LPF cie_disable_actor_at INT_VAR tx = 516 ty = 378 STR_VAR guard_prefix = ~CIE4~ END
+      LPF cie_disable_actor_at INT_VAR tx = 777 ty = 378 STR_VAR guard_prefix = ~CIE4~ END
+    BUT_ONLY
+  END
+  ACTION_IF FILE_EXISTS_IN_GAME ~ar6002.are~ BEGIN
+    COPY_EXISTING ~ar6002.are~ ~override~
+      // Re-enable classic bridge archers & martial flanks disabled in v0.3.4/0.3.5
+      LPF cie_enable_actor_at INT_VAR tx = 2349 ty = 1727 STR_VAR guard_prefix = ~CIE4~ END
+      LPF cie_enable_actor_at INT_VAR tx = 2401 ty = 1776 STR_VAR guard_prefix = ~CIE4~ END
+      LPF cie_enable_actor_at INT_VAR tx = 1895 ty = 1945 STR_VAR guard_prefix = ~CIE4~ END
+      LPF cie_enable_actor_at INT_VAR tx = 1986 ty = 1713 STR_VAR guard_prefix = ~CIE4~ END
+      LPF cie_enable_actor_at INT_VAR tx = 631  ty = 991  STR_VAR guard_prefix = ~CIE4~ END
+      LPF cie_enable_actor_at INT_VAR tx = 2379 ty = 1420 STR_VAR guard_prefix = ~CIE4~ END
+      LPF cie_enable_actor_at INT_VAR tx = 696  ty = 1878 STR_VAR guard_prefix = ~CIE4~ END
+      LPF cie_enable_actor_at INT_VAR tx = 2525 ty = 755  STR_VAR guard_prefix = ~CIE4~ END
+      LPF cie_enable_actor_at INT_VAR tx = 1733 ty = 734  STR_VAR guard_prefix = ~CIE4~ END
+      // Disable 14 redundant Drow clone casters across bridge & cavern exits
+      LPF cie_disable_actor_at INT_VAR tx = 1825 ty = 1862 STR_VAR guard_prefix = ~CIE4~ END
+      LPF cie_disable_actor_at INT_VAR tx = 2287 ty = 1683 STR_VAR guard_prefix = ~CIE4~ END
+      LPF cie_disable_actor_at INT_VAR tx = 2032 ty = 1829 STR_VAR guard_prefix = ~CIE4~ END
+      LPF cie_disable_actor_at INT_VAR tx = 2085 ty = 1812 STR_VAR guard_prefix = ~CIE4~ END
+      LPF cie_disable_actor_at INT_VAR tx = 730  ty = 1805 STR_VAR guard_prefix = ~CIE4~ END
+      LPF cie_disable_actor_at INT_VAR tx = 2357 ty = 661  STR_VAR guard_prefix = ~CIE4~ END
+      LPF cie_disable_actor_at INT_VAR tx = 2295 ty = 643  STR_VAR guard_prefix = ~CIE4~ END
+      LPF cie_disable_actor_at INT_VAR tx = 2407 ty = 706  STR_VAR guard_prefix = ~CIE4~ END
+      LPF cie_disable_actor_at INT_VAR tx = 1437 ty = 567  STR_VAR guard_prefix = ~CIE4~ END
+      LPF cie_disable_actor_at INT_VAR tx = 1448 ty = 920  STR_VAR guard_prefix = ~CIE4~ END
+      LPF cie_disable_actor_at INT_VAR tx = 1567 ty = 892  STR_VAR guard_prefix = ~CIE4~ END
+      LPF cie_disable_actor_at INT_VAR tx = 730  ty = 1034 STR_VAR guard_prefix = ~CIE4~ END
+      LPF cie_disable_actor_at INT_VAR tx = 777  ty = 1017 STR_VAR guard_prefix = ~CIE4~ END
+      LPF cie_disable_actor_at INT_VAR tx = 823  ty = 1004 STR_VAR guard_prefix = ~CIE4~ END
+    BUT_ONLY
+  END
+
+  LAF cie420_build_squads END
+
+  // If Component 500 is installed, apply the HoW AR9300/AR9800 shaman trims & XP parity too
+  ACTION_IF FILE_EXISTS_IN_GAME ~cie501.cre~ BEGIN
+    ACTION_IF FILE_EXISTS_IN_GAME ~cie530.cre~ BEGIN
+      COPY_EXISTING ~cie530.cre~ ~override~
+        PATCH_IF (BUFFER_LENGTH >= 0x2d4) BEGIN WRITE_LONG 0x14 34000 END
+      BUT_ONLY
+    END
+    ACTION_IF FILE_EXISTS_IN_GAME ~skaldar.cre~ BEGIN
+      COPY_EXISTING ~skaldar.cre~ ~override~
+        PATCH_IF (BUFFER_LENGTH >= 0x2d4) BEGIN WRITE_LONG 0x14 15000 END
+      BUT_ONLY
+    END
+    ACTION_FOR_EACH gsh IN ~shamgn~ ~dwsham4~ BEGIN
+      ACTION_IF FILE_EXISTS_IN_GAME ~%gsh%.cre~ BEGIN
+        COPY_EXISTING ~%gsh%.cre~ ~override~
+          PATCH_IF (BUFFER_LENGTH >= 0x2d4) BEGIN WRITE_LONG 0x14 6750 END
+        BUT_ONLY
+      END
+    END
+    ACTION_IF FILE_EXISTS_IN_GAME ~ar9300.are~ BEGIN
+      COPY_EXISTING ~ar9300.are~ ~override~
+        LPF cie_disable_actor_at INT_VAR tx = 980  ty = 1090 STR_VAR guard_prefix = ~CIE5_~ END
+        LPF cie_disable_actor_at INT_VAR tx = 1050 ty = 1050 STR_VAR guard_prefix = ~CIE5_~ END
+        LPF cie_disable_actor_at INT_VAR tx = 1120 ty = 1010 STR_VAR guard_prefix = ~CIE5_~ END
+      BUT_ONLY
+    END
+    ACTION_IF FILE_EXISTS_IN_GAME ~ar9800.are~ BEGIN
+      COPY_EXISTING ~ar9800.are~ ~override~
+        LPF cie_disable_actor_at INT_VAR tx = 2977 ty = 1676 STR_VAR guard_prefix = ~CIE5_~ END
+        LPF cie_disable_actor_at INT_VAR tx = 3245 ty = 1926 STR_VAR guard_prefix = ~CIE5_~ END
+      BUT_ONLY
+    END
+  END
+  PRINT ~chriz-iwd-encounters: Caster-cluster & AR6002 Drow first-bridge hotpatch (426) applied.~
 END

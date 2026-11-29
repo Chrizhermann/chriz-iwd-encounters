@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.3.6 (2026-11-30)
+
+- **420 & 426 (Full-campaign 3-layer caster-cluster rebalance, `AR6002` Drow First-Bridge remix & Ch. 1–6 XP parity):**
+  - **Upper Dorn's Deep (`AR6002`) First-Bridge Remix (`GNTEAM1` / `GNTEAM2M`):** Replaces the `16` generic Drow clone casters across the cavern with a focused, lore-accurate 3-commander ambush on the bottom-right first bridge (`CIE418` *Drow Rift-Sorcerer* Lv 11 with **1×** *Remove Magic* & *Spider Spawn*, `CIE419` *Priestess of Lolth* Lv 11 pure divine curses/buffs/*Unholy Blight*/*Slay Living* with **0** *Stoneskin*/*Dispel*, and `CIE424` *Drow House Blademaster* Lv 10/11 F/M `108 HP, AC -2, THAC0 5, 5/2 APR` + *Oil of Speed* & **0** *Remove Magic*) backed by re-enabled cross-chasm `ORCEWBOW` archers, `NEOOROGE`/`NEOOROGG` flankers, and `AR6002`'s scripted Phase Spiders / Draegloth (`16 -> 5` total cavern casters, keeping 1 exit Spellsword North and 1 exit Sorcerer West).
+  - **3-Layer Caster-Cluster Trims (`AR4002`, `AR4004`, `AR4005`, `AR5104`, `AR8007`):** Trims `AR4004.BCS` (`dwyumag1..4` `4 -> 1` + `DWYUAN0` disabled), `AR4005` `GNTEAM3M` priest pileup (`6 -> 2`), `AR4002` redundant `DWTALONM` (`SPRITE_IS_DEADTalonite` updated `>5/<6 -> >4/<5` for 6 active `Talonite` DVs), `AR5104` Labelas Tower top floor (`8 -> 4` casters: disables the 4 generic SCS casters so only the 4-member Bladesinger Circle `CIE410`–`412` fights, with `CIE411` tuned to `1×` *Remove Magic* and *Monster Summoning III*), and `AR8007.BCS` Marketh Kraken Quarters (`dwkrmag1..4` `4 -> 1` alongside `CIE425`–`427` + Fleezum/Flozem). Rebuilds `CIE411.BCS` from `UDBANDOF` so `CIE407` & `CIE411` actively cast their full Lv 3–5 wizard loadouts.
+  - **Chapter 1–6 Full XP Parity Restoration:** Restores unintentional XP deficits from earlier mob thinning across Chapter 1 (`+10.7 %` via Vale/Temple undead XP), Chapter 2 (`+30.5 %` via `WIGHTCLD`, `ZOMBIEP`, `TROLL`/`TROLLT`, `DWLSHA*`, `DWYUAP*`, `PRESIO`, and `CIE401`–`407` apex/coven XP), and Chapter 5 (`+10.1 %` via Wyrm's Tooth regulars), plus exact XP compensation on `CIE410`–`412`, `CIE418`/`419`/`424`, and `CIE425`–`427` so every chapter sits at `100–108 %` of base-game placed XP.
+  - **Additive Live Hotpatch (`426`, `chriz-iwd-encounters-caster-clusters-hotfix`):** Applies all `v0.3.6` main-campaign and (if `500` is installed) HoW caster-cluster trims, `AR6002` bridge placements/re-enables, quest thresholds, and XP updates cleanly at the tail of an existing installation.
+- **500 (Heart of Winter caster-cluster trim):**
+  - Trims Burial Isle `AR9300` Skaldar's shaman circle (`6 -> 3` shamans) and Jackal Caverns `AR9800` `GNTEAM3E` (`5 -> 3` casters) with full `+19,500` XP compensation on `SKALDAR`, `SHAMGN`/`DWSHAM4`, and `CIE530`.
+
 ## v0.3.5 (2026-11-30)
 
 - **310 & 315 (Yxunomei's temple & Dragon's Eye boss hotfix):**

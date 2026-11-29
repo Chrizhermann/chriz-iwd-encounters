@@ -15,8 +15,9 @@
 @390 = ~Icasaracht's lair: more hit points for her and her soul gem, no second gem, the second underpriestess repaired~
 @400 = ~Lord Maluradek: his banishment rooms fill with animated plates that fight, more hit points, all rooms awake below half~
 @410 = ~The Luremaster: he opens with Improved Invisibility, hops away when an enemy reaches him, his Dispel Magic works~
-@420 = ~Main campaign overhaul (Ch. 2-6): curated filler thinning, asymmetric squads, Kaylessa/Severed Hand/Terikan/AR3503/AR3301/quest fixes~
+@420 = ~Main campaign overhaul (Ch. 1-6): curated filler thinning, asymmetric squads, Drow Vanguard bridge ambush, caster-cluster & XP calibration, quest fixes~
 @425 = ~Repair Dragon's Eye, Severed Hand, and Dorn's Deep quest kill counters for thinned encounters~
+@426 = ~Rebalance Ch. 2-6 & HoW caster clusters, remix Upper Dorn's Deep Drow Vanguard bridge, and restore full chapter XP~
 @500 = ~Heart of Winter & Trials of the Luremaster: curated encounters, thinned hordes, Burial Isle & AR9602 fixes~
 
 @501 = ~Frost Giant War-Shaman~
@@ -274,10 +275,13 @@ The wiser the wizard, the better chance that <PRO_HESHE> will choose the right w
 @4214 = ~Solonor War-Priest~
 @4216 = ~Orog Warlord~
 @4217 = ~Orog Berserker~
+@4218 = ~Drow Rift-Sorcerer~
+@4219 = ~Priestess of Lolth~
 @4220 = ~Aurilite Cryomancer~
 @4221 = ~Frostmaiden Ice-Priestess~
 @4222 = ~Ancient Glacier-Troll~
 @4223 = ~Labyrinth Minotaur-Lord~
+@4224 = ~Drow House Blademaster~
 @4225 = ~Kraken Illusionist-Envoy~
 @4226 = ~Kraken Spellsword~
 @4227 = ~Kraken Nightblade~

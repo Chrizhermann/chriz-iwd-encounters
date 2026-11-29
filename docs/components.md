@@ -1037,8 +1037,10 @@ Works with and without SCS across Chapters 1–6 (`AR3101`–`AR8009`):
 - **Quest & spawn fixes:** `AR3301.INI` infinite staircase respawn is gated on
   `CIE_AR3301_SPAWN`; `DKAYLESS.DLG` lowers its `ELVEN_SOLDIER` threshold (`>24 -> >11`);
   `DEGENIA.DLG`, `DCALLIAN.DLG`, `DCAPVIL2.DLG`, `DCAPKID2.DLG`, `AR4001.BCS`, and
-  `AR4003.BCS` lower `SPRITE_IS_DEADTalonite` thresholds (`>9/<10 -> >5/<6`, matching 7 active
-  Talonite DVs in `AR4002`); `LDGNMR1`–`3.BCS`, `LDGNMW.BCS`, and `LDGNDEL2.BCS` lower
+  `AR4003.BCS` lower `SPRITE_IS_DEADTalonite` thresholds (`>9/<10 -> >4/<5`, matching 6 active
+  Talonite DVs in `AR4002`); `AR4004.BCS` trims scripted Yuan-ti Mages (`dwyumag1..4` `4 -> 1`
+  `dwyumag3`) and `AR8007.BCS` trims scripted Kraken Mages (`dwkrmag1..4` `4 -> 1` `dwkrmag1`);
+  `LDGNMR1`–`3.BCS`, `LDGNMW.BCS`, and `LDGNDEL2.BCS` lower
   `SPRITE_IS_DEAD8001_Salamanders` (`>20 -> >8`, matching 10 active salamanders in `AR8001`);
   and `AR8001.BCS`, `AR8005.BCS`, `AR8011.BCS`, `LDDGNOM2.BCS`, `DGUELLO.DLG` (and `L#DUSKYJ.DLG`
   when installed) use `GlobalGT("SPRITE_IS_DEAD8008_Salamanders","GLOBAL",4)` (matching 6 active
@@ -1066,27 +1068,42 @@ Works with and without SCS across Chapters 1–6 (`AR3101`–`AR8009`):
   Yuan-ti Elites (`YUAEWAX`/`BL`/`SW`/`BO` to `THAC0 9`), `AR4005`'s High Torturer (`HIGHTORT`
   Lv 10 Cleric) + Yuan-ti Champions (`YUCHAMP`/`CDYUCHAM` `94` HP, `AC -1`, `THAC0 7`, `3 APR`),
   Severed Hand fighters/officers/Lv 10–11 tower casters, 2-APR `GIANTFN`, and `WYRM`/`BIKNIGHT`.
-  Places 6 asymmetric squads and 5 lone/duo apex guardians (`21` templates total): calibrated
+  Places 7 asymmetric squads and 5 lone/duo apex guardians (`24` templates total): calibrated
   3-member Talonite Plague Coven (`AR4002`, `Talonite` DV), `Broodmother Sword-Spider`
   (`CIE404`, `AR4001`), `Ancient Phase Matriarch` (`CIE405`, `AR4002`), `Barrow Wight-Lord` +
   `Risen Tomb-Necromancer` (`CIE406`–`407`, `AR4003`), Labelas Tower Shadowed Arcane Circle
-  (`AR5104`), Solonor Tower Martial Garrison (`AR5403`, `ELVEN_SOLDIER` DV), Pure Orog
-  Shock-Guard (`AR6003`), Kontik's Frostmaiden Sisterhood (`AR7004`, `NEUTRAL` on `GNTEAM2`),
-  `Ancient Glacier-Troll` (`CIE422`, `AR7005`), `Labyrinth Minotaur-Lord` (`CIE423`, `AR8009`),
-  and Kraken Society Operatives (`AR8007`).
+  (`AR5104`, 4-caster circle with generic SCS clones disabled, `CIE411` tuned to 1× *Remove
+  Magic* + *Monster Summoning III*), Solonor Tower Martial Garrison (`AR5403`, `ELVEN_SOLDIER`
+  DV), Upper Dorn's Deep First-Bridge Drow Command (`AR6002`: `CIE418` *Drow Rift-Sorcerer*,
+  `CIE419` *Priestess of Lolth* pure divine caster, and `CIE424` *Drow House Blademaster*
+  replacing 14 redundant cavern clone casters while restoring bridge `ORCEWBOW`/`NEOOROG*`
+  flankers), Pure Orog Shock-Guard (`AR6003`), Kontik's Frostmaiden Sisterhood (`AR7004`,
+  `NEUTRAL` on `GNTEAM2`), `Ancient Glacier-Troll` (`CIE422`, `AR7005`), `Labyrinth
+  Minotaur-Lord` (`CIE423`, `AR8009`), and Kraken Society Operatives (`AR8007`). Restores full
+  Chapter 1–6 placed XP parity (`100–108 %` of base game).
 
 ## 425: Dragon's Eye, Severed Hand & Dorn's Deep quest counter hotfix
 
 Idempotent additive repair component for existing `v0.3.0`–`v0.3.3` installations (also
 safe on `v0.3.4+`): lowers `DKAYLESS.DLG` to `GlobalGT("SPRITE_IS_DEADELVEN_SOLDIER","GLOBAL",11)`,
 lowers `DEGENIA.DLG`, `DCALLIAN.DLG`, `DCAPVIL2.DLG`, `DCAPKID2.DLG`, `AR4001.BCS`, and
-`AR4003.BCS` to `>5 / <6`, lowers `LDGNMR1`–`3.BCS`, `LDGNMW.BCS`, and `LDGNDEL2.BCS`
+`AR4003.BCS` to `>4 / <5`, lowers `LDGNMR1`–`3.BCS`, `LDGNMW.BCS`, and `LDGNDEL2.BCS`
 (`8001_Salamanders`) to `>8`, aligns `AR8001.BCS`, `AR8005.BCS`, `AR8011.BCS`, `LDDGNOM2.BCS`,
 and `DGUELLO.DLG` (plus `L#DUSKYJ.DLG` if present) on
 `GlobalGT("SPRITE_IS_DEAD8008_Salamanders","GLOBAL",4)`, clears `ARE` actor bit `0x8`
 (*Override script name*) on any `CIE401`–`CIE403` placements in `AR4002` and `CIE413`–`CIE414`
 placements in `AR5403`, and ensures those squad creatures carry `Talonite` / `ELVEN_SOLDIER`
 death variables.
+
+## 426: Caster-cluster rebalance & Upper Dorn's Deep Drow bridge hotfix
+
+Idempotent additive tail component (`chriz-iwd-encounters-caster-clusters-hotfix`) for
+existing `v0.3.4`/`v0.3.5` installations: trims `AR4004.BCS` (`4 -> 1` `dwyumag3`) and
+`AR8007.BCS` (`4 -> 1` `dwkrmag1`), disables redundant clone casters in `AR4002`, `AR4004`,
+`AR4005`, `AR5104`, and `AR6002`, re-enables `AR6002`'s bridge `ORCEWBOW`/`NEOOROG*`/`DROWVAN`
+flankers and places `CIE418`, `CIE419`, and `CIE424`, aligns `Talonite` quest counters
+(`>4/<5`) and Ch. 1–6 XP parity, and (when Component `500` is present) trims `AR9300` Skaldar
+(`6 -> 3`) and `AR9800` `GNTEAM3E` (`5 -> 3`) shamans with full XP compensation.
 
 ## 500: Heart of Winter and Trials of the Luremaster expansion overhaul
 

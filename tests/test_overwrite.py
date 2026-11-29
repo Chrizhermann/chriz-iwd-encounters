@@ -20,7 +20,7 @@ spec.loader.exec_module(fixture)
 check = fixture.check
 WEIDU, REFERENCE, SCENARIO = sys.argv[1], Path(sys.argv[2]), sys.argv[3] if len(sys.argv) > 3 else "base"
 sys.argv[1:] = []
-COMPONENTS = [100, 110, 120, 200, 300, 310, 315, *range(320, 421, 10), 425, 500]
+COMPONENTS = [100, 110, 120, 200, 300, 310, 315, *range(320, 421, 10), 425, 426, 500]
 
 
 def word(data, offset):
@@ -406,7 +406,7 @@ END
         code, text = self.results[-1]
         self.assertEqual(code, 0, text[-6000:])
         self.assertNotRegex(text, r"(?i)\b(?:ERROR|WARNING)\b")
-        self.assertEqual(text.count("SUCCESSFULLY INSTALLED"), 20)
+        self.assertEqual(text.count("SUCCESSFULLY INSTALLED"), len(COMPONENTS))
         if SCENARIO in {"base","stack"}:
             checked=subprocess.run([sys.executable,"-I",str(ROOT/"tests/check_install.py"),str(self.game)],capture_output=True,text=True)
             (self.folder/("check-%d.log"%len(self.results))).write_text(checked.stdout,encoding="utf-8")
@@ -584,14 +584,14 @@ END
             rows = actor_rows(self.res.get(folder.name, "ARE"))
             areas[folder.name] = rows
             scripts.update(check.slot(row, at) for row in rows for at in range(0x50, 0x80, 8))
-        for extra_area in ("ar3301", "ar3503", "ar5401", "ar6005", "ar6006", "ar8001", "ar9300", "ar9400", "ar9602", "ar9704"):
+        for extra_area in ("ar3301", "ar3503", "ar4002", "ar4004", "ar4005", "ar5401", "ar6005", "ar6006", "ar8001", "ar9300", "ar9400", "ar9602", "ar9704", "ar9800"):
             rows = actor_rows(self.res.get(extra_area, "ARE"))
             areas[extra_area] = rows
             scripts.update(check.slot(row, at) for row in rows for at in range(0x50, 0x80, 8))
         scripts.update(f"CIE5CS{i}" for i in range(1, 10))
-        scripts.update({"AR3000", "AR3301", "AR9300", "AR9400", "AR9704", "AR3503", "AR6005", "AR6006",
-                        "UDLICH1", "CIE35W2", "CIE35W3", "CIE4FM1", "CIE4FC1", "CIE4CM1", "CIE4DR1",
-                        "CIE4SWP", "CIE4KAYP", "CIE5FC1", "CIE5GSHM", "IDPBSPRT"})
+        scripts.update({"AR3000", "AR3301", "AR4004", "AR8007", "AR9300", "AR9400", "AR9704", "AR3503", "AR6005", "AR6006",
+                        "UDLICH1", "CIE35W2", "CIE35W3", "CIE411", "CIE425", "CIE4FM1", "CIE4FC1", "CIE4CM1", "CIE4DR1",
+                        "CIE4LOL", "CIE4BMS", "CIE4SWP", "CIE4KAYP", "CIE5FC1", "CIE5GSHM", "IDPBSPRT"})
         for name in ("KEANIMPH", "KEANIMP2", "EEPOMAB", "BELHIF", "TANARRI", "TARNSEN", "KAYLESSA"):
             data = self.res.get(name, "CRE")
             scripts.update(check.slot(data, at) for at in range(0x248, 0x270, 8))
