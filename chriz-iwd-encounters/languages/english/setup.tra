@@ -4,6 +4,7 @@
 @200 = ~Enemy priests prepare when they first see the party (Core Rules and up)~
 @300 = ~Belhifet's final fight: no blanket spell immunity, more hit points by difficulty, his cornugons as a second wave~
 @310 = ~Yxunomei's temple: her mages come when the fight starts, her champions join her, yuan-ti elites on Hard and Insane~
+@315 = ~Repair Yxunomei's infinite protection and summon loops in Dragon's Eye~
 @320 = ~The orog raid on Kuldahar: the raid moves as one and hunts the party, its leaders charge after a war horn~
 @330 = ~Joril's throne room: more hit points for Joril, Berserker rage and Hold Person for his court, Gorg's pack defends him~
 @340 = ~Maiden Ilmadia's forge: her Blackguard abilities, more hit points, her giants gather at her side~
@@ -253,6 +254,11 @@ Saving Throw: None
 Wish is a more potent version of the Limited Wish spell. It will fulfill literally the utterance of the spellcaster. Thus, the actuality of the past, present, or future might be altered (but possibly only for the wizard unless the wording of the spell is most carefully stated) in some limited manner. Greedy desires usually end in disaster for the wisher.
 
 The wiser the wizard, the better chance that <PRO_HESHE> will choose the right wording. Wizards with low Wisdom will more often than not meet with disaster when asking for a wish.~
+
+@3101 = ~Raises the Heartstone Gem — its pulse strips away every shadow!~
+@3102 = ~Unleashes a six-armed Blood War frenzy!~
+@3103 = ~Calls the defiled brood of Eldath's sanctuary to rise!~
+@3104 = ~Defiled Temple Histachii~
 
 @4201 = ~Talonite High Plague-Mother~
 @4202 = ~Talonite Blight-Champion~

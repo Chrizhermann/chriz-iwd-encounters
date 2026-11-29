@@ -1,23 +1,24 @@
-// Component 310: Yxunomei and her temple in Dragon's Eye (AR4005), designed with
-// Christopher on 2026-11-03 and 2026-11-04. Works with and without SCS.
-//   - The three yuan-ti mages the area calls in come when the fight with her really
-//     starts (she reveals herself or a guard is attacked), not when her archers first
-//     see the party, and they come for the party. The base game keeps them for Hard
-//     and Insane (and every difficulty once Heart of Winter is finished); that stays.
+// Component 310 & 315: Yxunomei and her temple in Dragon's Eye (AR4005), designed
+// with Christopher on 2026-11-03, 2026-11-04 and 2026-11-30. Works with and without SCS.
+//   - Calibrates Yxunomei (TANARRI) for a Chapter-2 (~125k-155k XP) party instead of
+//     SCS 35.21's infinite BG2/ToB Marilith cooldown loops: 235 final HP (DW#FIEHP
+//     removed), caster level 12/12/12, 1x opening Protection from Magical Weapons
+//     (24 s, never repeats) + opening Stoneskin, Heartstone Gem True Sight pulse
+//     (@3101), recurring 40 s Cloudkill + 42 s caster-level-11 Abjuration Remove Magic
+//     (CIEYXUDI) + 38 s Defiled Temple Histachii brood call (2x CIEYXBR1, 0 XP), and a
+//     one-time <50% HP six-armed Blood War frenzy (@3102: backline jump + 2nd Stoneskin
+//     + 18 s Blade Barrier + 12 s Improved Haste).
+//   - Two yuan-ti mages (CIEYXM1, CIEYXM2; reduced from three) arrive when YXUN_ATTACK
+//     starts and pursue the party (staying on Hard/Insane as in the base game).
 //   - Her two champions, if they still live, leave the torture chamber for her side
 //     when she reveals herself and fight with her guards.
 //   - Hard and Insane: one round later two yuan-ti elites (Insane: three) come into
 //     her room.
-//   - The traps of the pentagram in front of her go off only for the party, not for
-//     her own guards.
-//   - SCS 35.21's balor telekinesis, which SCS does not install on IWD:EE, no longer
-//     costs her a round of spells.
-// docs/components.md describes each change in engine-neutral terms.
+//   - The traps of the pentagram in front of her go off only for the party.
+//   - SCS 35.21's missing DW#BATEL telekinesis block is removed.
 
-DEFINE_ACTION_FUNCTION cie_yxunomei BEGIN
-  LAF cie_encounter_actors STR_VAR area = ~ar4005~ END
+DEFINE_ACTION_MACRO cie_yxunomei_locate BEGIN
   LAF cie_area_script STR_VAR area = ~ar4005~ fallback = ~ar4005~ RET cie_yxu_area_script = script END
-  // the Yxunomei Girl Form's placement: where Yxunomei appears
   OUTER_SET cie_yxu_girl_x = 3247
   OUTER_SET cie_yxu_girl_y = 532
   COPY_EXISTING ~ar4005.are~ ~override~
@@ -31,11 +32,6 @@ DEFINE_ACTION_FUNCTION cie_yxunomei BEGIN
     END
   BUT_ONLY
 
-  // "she has appeared": her own script sets AREA_VARBit2 (MYAREA) on its first pass
-  // (base game and SCS). The area script cannot ask for her by name: the
-  // transformation summons her (opcode 67), and in the lab Exists("Yxunomei") stayed
-  // false while she stood there. Without that block: when the girl casts the
-  // transformation (YXUN_CAST_SPECIAL).
   ACTION_CLEAR_ARRAY cie_yxu_scripts
   ACTION_IF FILE_EXISTS_IN_GAME ~tanarri.cre~ BEGIN
     COPY_EXISTING ~tanarri.cre~ ~override~
@@ -50,32 +46,302 @@ DEFINE_ACTION_FUNCTION cie_yxunomei BEGIN
   OUTER_SPRINT cie_yxu_appeared ~Global("YXUN_CAST_SPECIAL","MYAREA",1)~
   ACTION_PHP_EACH cie_yxu_scripts AS script => unused BEGIN
     ACTION_IF FILE_EXISTS_IN_GAME ~%script%.bcs~ BEGIN
-      COPY_EXISTING ~%script%.bcs~ ~override~
+      COPY_EXISTING - ~%script%.bcs~ nowhere
         PATCH_IF (INDEX_BUFFER (CASE_INSENSITIVE EXACT_MATCH ~"MYAREAAREA_VARBit2"~) >= 0) BEGIN
           SPRINT cie_yxu_appeared ~Global("AREA_VARBit2","MYAREA",1)~
         END
-      BUT_ONLY
     END
   END
+END
 
+DEFINE_ACTION_FUNCTION cie_yxunomei BEGIN
+  LAF cie_encounter_actors STR_VAR area = ~ar4005~ END
+  LAM cie_yxunomei_locate
   LAF cie_yxunomei_mages END
   LAF cie_yxunomei_champions END
   LAF cie_yxunomei_elites END
   LAF cie_yxunomei_traps END
   LAF cie_yxunomei_telekinesis END
-  LAF cie_yxunomei_dispel END
+  LAF cie_yxunomei_boss END
 END
 
-// High caster-level Abjuration dispel (L18 CIEYXUDI) vs high-XP parties, blocked by SI: Abjuration.
-DEFINE_ACTION_FUNCTION cie_yxunomei_dispel BEGIN
-  LAF cie_install_boss_dispel INT_VAR caster_level = 18 STR_VAR cre = ~tanarri~ cloned_spl = ~CIEYXUDI~ script_hint = ~D5YXUN~ END
-  PRINT ~chriz-iwd-encounters: Yxunomei uses caster level 18 Abjuration Dispel Magic (CIEYXUDI).~
+// Component 315: additive hotpatch for existing Chriz Easy IWD installations where 310
+// was already installed mid-stack. Produces the exact same Yxunomei & mage state cleanly.
+DEFINE_ACTION_FUNCTION cie_yxunomei_hotfix BEGIN
+  LAM cie_yxunomei_locate
+  LAF cie_yxunomei_mages END
+  LAF cie_yxunomei_telekinesis END
+  LAF cie_yxunomei_boss END
+  PRINT ~chriz-iwd-encounters: Yxunomei hotfix applied (235 HP, Lv 12, 1x opening PFMW, <50% Blood War frenzy, Lv-11 Remove Magic, Histachii temple brood, 2 mages).~
 END
 
-// The mages: the area's spawn block waits for YXUN_ATTACK (the fight with her)
-// instead of MAP_GROUP_HOSTILE5 (her archers' team, which sees the party long before
-// she talks), and creates copies of its mages (CIEYXM1, ...) that run CIEYXPUR, which walks
-// them to the party; the originals stay as they are for the other areas.
+// Strip repeating op171/op172 effects from a private innate spell cloned from game/SCS.
+DEFINE_PATCH_FUNCTION cie_strip_repeating_innate BEGIN
+  LPF cie_spl_valid RET valid reason END
+  PATCH_IF valid BEGIN
+    READ_LONG  0x64 ab_off
+    READ_SHORT 0x68 ab_cnt
+    FOR (a = 0; a < ab_cnt; ++a) BEGIN
+      READ_LONG 0x64 ab_off
+      READ_LONG 0x6a fx_off
+      SET ab = ab_off + a * 0x28
+      READ_SHORT (ab + 0x1e) n
+      READ_SHORT (ab + 0x20) first
+      FOR (i = n - 1; i >= 0; --i) BEGIN
+        READ_LONG 0x6a fx_off
+        READ_SHORT (fx_off + (first + i) * 0x30) op
+        PATCH_IF (op = 171) OR (op = 172) BEGIN
+          LPF cie_spl_delete_effect INT_VAR index = (first + i) END
+        END
+      END
+    END
+    READ_LONG  0x6a fx_off
+    READ_SHORT 0x6e cf_first
+    READ_SHORT 0x70 cf_cnt
+    FOR (i = cf_cnt - 1; i >= 0; --i) BEGIN
+      READ_LONG 0x6a fx_off
+      READ_SHORT (fx_off + (cf_first + i) * 0x30) op
+      PATCH_IF (op = 171) OR (op = 172) BEGIN
+        LPF cie_spl_delete_effect INT_VAR index = (cf_first + i) END
+      END
+    END
+  END
+END
+
+// Build Yxunomei's Chapter-2 arsenal, brood creature, stats, and phased combat script.
+DEFINE_ACTION_FUNCTION cie_yxunomei_boss BEGIN
+  // 1. Caster-level 11 Abjuration Remove Magic (CIEYXUDI) — fair 60-70% vs Lv 8-9 party
+  ACTION_IF FILE_EXISTS_IN_GAME ~spin214.spl~ BEGIN
+    LAF cie_install_boss_dispel INT_VAR caster_level = 11 STR_VAR cre = ~tanarri~ cloned_spl = ~CIEYXUDI~ script_hint = ~D5YXUN~ END
+    COPY_EXISTING ~CIEYXUDI.spl~ ~override~
+      LPF cie_strip_repeating_innate END
+    BUT_ONLY
+  END ELSE ACTION_IF FILE_EXISTS_IN_GAME ~spwi302.spl~ BEGIN
+    COPY_EXISTING ~spwi302.spl~ ~override/CIEYXUDI.spl~
+      WRITE_SHORT 0x1c 4
+      WRITE_BYTE  0x25 1
+      WRITE_LONG  0x34 1
+      LPF cie_spl_valid RET valid reason END
+      PATCH_IF valid BEGIN
+        READ_LONG  0x64 ab_off
+        READ_SHORT 0x68 ab_cnt
+        FOR (a = ab_cnt - 1; a >= 1; --a) BEGIN
+          LPF cie_spl_delete_ability INT_VAR ability = a END
+        END
+        READ_LONG 0x64 ab_off
+        READ_LONG 0x6a fx_off
+        READ_SHORT (ab_off + 0x1e) n
+        READ_SHORT (ab_off + 0x20) first
+        FOR (i = 0; i < n; ++i) BEGIN
+          SET fx = fx_off + (first + i) * 0x30
+          READ_SHORT fx op
+          PATCH_IF (op = 58) BEGIN
+            WRITE_LONG (fx + 0x04) 11
+            WRITE_LONG (fx + 0x08) 0x00020002
+          END
+        END
+        LPF cie_strip_unconditional_dispel_items INT_VAR fx_off first count = n END
+      END
+    BUT_ONLY
+  END ELSE BEGIN
+    CREATE ~spl~ ~CIEYXUDI~
+      LPF cie_spl_one_ability END
+      WRITE_BYTE 0x25 1
+      LPF ADD_SPELL_EFFECT INT_VAR opcode = 58 target = 2 timing = 1 parameter1 = 11 parameter2 = 0x00020002 END
+  END
+
+  // 2. CIEYXPFW: 1x opening Protection from Magical Weapons (24 s, non-repeating)
+  ACTION_IF FILE_EXISTS_IN_GAME ~spwi611.spl~ BEGIN
+    COPY_EXISTING ~spwi611.spl~ ~override/CIEYXPFW.spl~
+      WRITE_SHORT 0x1c 4
+      WRITE_BYTE  0x25 1
+      WRITE_LONG  0x34 1
+      LPF cie_strip_repeating_innate END
+    BUT_ONLY
+  END ELSE BEGIN
+    CREATE ~spl~ ~CIEYXPFW~
+      LPF cie_spl_one_ability END
+      WRITE_BYTE 0x25 1
+      LPF ADD_SPELL_EFFECT INT_VAR opcode = 120 target = 1 timing = 0 duration = 24 parameter2 = 1 resist_dispel = 3 END
+  END
+
+  // 3. CIEYXBLB: 1x <50% HP Frenzy Blade Barrier (18 s, non-repeating)
+  ACTION_IF FILE_EXISTS_IN_GAME ~sppr603.spl~ BEGIN
+    COPY_EXISTING ~sppr603.spl~ ~override/CIEYXBLB.spl~
+      WRITE_SHORT 0x1c 4
+      WRITE_LONG  0x34 1
+      LPF cie_strip_repeating_innate END
+      LPF cie_spl_valid RET valid reason END
+      PATCH_IF valid BEGIN
+        READ_LONG 0x64 ab_off
+        READ_LONG 0x6a fx_off
+        READ_SHORT (ab_off + 0x1e) n
+        READ_SHORT (ab_off + 0x20) first
+        FOR (i = 0; i < n; ++i) BEGIN
+          SET fx = fx_off + (first + i) * 0x30
+          READ_SHORT fx op
+          READ_BYTE (fx + 0x0c) tim
+          READ_LONG (fx + 0x0e) dur
+          PATCH_IF (op = 321) BEGIN
+            WRITE_ASCII (fx + 0x14) ~CIEYXBLB~ #8
+          END
+          PATCH_IF (tim = 0) AND (dur = 12) BEGIN
+            WRITE_LONG (fx + 0x0e) 18
+          END
+        END
+      END
+    BUT_ONLY
+  END ELSE BEGIN
+    CREATE ~spl~ ~CIEYXBLB~
+      LPF cie_spl_one_ability END
+      LPF ADD_SPELL_EFFECT INT_VAR opcode = 142 target = 1 timing = 0 duration = 18 parameter2 = 98 resist_dispel = 3 END
+  END
+
+  // 4. CIEYXIHS: 1x <50% HP Frenzy Improved Haste (12 s = 2 rounds of 8 APR!)
+  CREATE ~spl~ ~CIEYXIHS~
+    LPF cie_spl_one_ability END
+    WRITE_BYTE 0x25 8
+    LPF ADD_SPELL_EFFECT INT_VAR opcode = 321 target = 1 timing = 1 resist_dispel = 3 STR_VAR resource = ~CIEYXIHS~ END
+    LPF ADD_SPELL_EFFECT INT_VAR opcode = 16  target = 1 timing = 0 duration = 12 parameter2 = 1 resist_dispel = 3 END
+    LPF ADD_SPELL_EFFECT INT_VAR opcode = 142 target = 1 timing = 0 duration = 12 parameter2 = 38 resist_dispel = 3 END
+    LPF ADD_SPELL_EFFECT INT_VAR opcode = 215 target = 1 timing = 1 resist_dispel = 3 STR_VAR resource = ~ALTERH~ END
+
+  // 5. CIEYXTRU: Heartstone Gem True Sight pulse
+  ACTION_IF FILE_EXISTS_IN_GAME ~spin205.spl~ BEGIN
+    COPY_EXISTING ~spin205.spl~ ~override/CIEYXTRU.spl~
+      WRITE_SHORT 0x1c 4
+      WRITE_BYTE  0x25 3
+      WRITE_LONG  0x34 1
+      LPF cie_strip_repeating_innate END
+    BUT_ONLY
+  END ELSE ACTION_IF FILE_EXISTS_IN_GAME ~sppr505.spl~ BEGIN
+    COPY_EXISTING ~sppr505.spl~ ~override/CIEYXTRU.spl~
+      WRITE_SHORT 0x1c 4
+      WRITE_BYTE  0x25 3
+      WRITE_LONG  0x34 1
+      LPF cie_strip_repeating_innate END
+    BUT_ONLY
+  END ELSE BEGIN
+    CREATE ~spl~ ~CIEYXTRU~
+      LPF cie_spl_one_ability END
+      WRITE_BYTE 0x25 3
+      LPF ADD_SPELL_EFFECT INT_VAR opcode = 220 target = 2 timing = 1 parameter1 = 9 parameter2 = 5 END
+  END
+
+  // 6. CIEYXCLK: Recurring Cloudkill (paced on 40 s script timer)
+  ACTION_IF FILE_EXISTS_IN_GAME ~spin228.spl~ BEGIN
+    COPY_EXISTING ~spin228.spl~ ~override/CIEYXCLK.spl~
+      WRITE_SHORT 0x1c 4
+      WRITE_LONG  0x34 1
+      LPF cie_strip_repeating_innate END
+    BUT_ONLY
+  END ELSE ACTION_IF FILE_EXISTS_IN_GAME ~spwi502.spl~ BEGIN
+    COPY_EXISTING ~spwi502.spl~ ~override/CIEYXCLK.spl~
+      WRITE_SHORT 0x1c 4
+      WRITE_LONG  0x34 1
+      LPF cie_strip_repeating_innate END
+    BUT_ONLY
+  END ELSE BEGIN
+    CREATE ~spl~ ~CIEYXCLK~
+      LPF cie_spl_one_ability END
+      LPF ADD_SPELL_EFFECT INT_VAR opcode = 12 target = 2 timing = 1 parameter1 = 8 parameter2 = 0x00200000 END
+  END
+
+  // 7. CIEYXBR1: Defiled Temple Histachii (0 XP, undroppable items, pursues party)
+  COMPILE ~chriz-iwd-encounters/baf/cieyxpur.baf~
+  OUTER_SPRINT brood_mel ~EFATKMEL~
+  ACTION_IF FILE_EXISTS_IN_GAME ~dwmesmge.bcs~ BEGIN OUTER_SPRINT brood_mel ~DWMESMGE~ END
+  ACTION_IF FILE_EXISTS_IN_GAME ~histach.cre~ BEGIN
+    COPY_EXISTING ~histach.cre~ ~override/CIEYXBR1.cre~
+      SAY NAME1 @3104
+      SAY NAME2 @3104
+      WRITE_LONG  0x14 0
+      WRITE_SHORT 0x24 42
+      WRITE_SHORT 0x26 42
+      WRITE_SHORT 0x46 3
+      WRITE_SHORT 0x48 3
+      WRITE_BYTE  0x52 12
+      WRITE_BYTE  0x53 3
+      WRITE_BYTE  0x270 255
+      WRITE_ASCII 0x248 ~CIEYXPUR~ #8
+      WRITE_ASCIIE 0x268 ~%brood_mel%~ #8
+      WRITE_ASCII 0x280 ~None~ #32
+      READ_LONG 0x2bc ioff
+      READ_LONG 0x2c0 icnt
+      FOR (i = 0; i < icnt; ++i) BEGIN
+        READ_LONG (ioff + i * 0x14 + 0x10) ifl
+        WRITE_LONG (ioff + i * 0x14 + 0x10) (ifl BOR 0x09)
+      END
+    BUT_ONLY
+  END
+
+  // 8. TANARRI.CRE: 235 final HP, caster level 12/12/12, strip SCS infinite Marilith innates
+  LAF cie_creature_script STR_VAR creature = ~tanarri~ fallback = ~D5YXUN~ RET cie_yxu_main_script = script END
+  COPY_EXISTING ~tanarri.cre~ ~override~
+    WRITE_SHORT 0x24 235
+    WRITE_SHORT 0x26 235
+    WRITE_BYTE  0x234 12
+    WRITE_BYTE  0x235 12
+    WRITE_BYTE  0x236 12
+    PATCH_FOR_EACH sp IN ~SPIN205~ ~SPIN214~ ~SPIN218~ ~SPIN225~ ~SPIN226~ ~SPIN227~ ~SPIN228~ ~CIEYXUDI~ ~SPWI501~ ~SPWI502~ BEGIN
+      REMOVE_KNOWN_SPELL ~%sp%~
+      REMOVE_MEMORIZED_SPELL ~%sp%~
+    END
+  BUT_ONLY
+  COPY_EXISTING ~ar4005.are~ ~override~
+    GET_OFFSET_ARRAY actors ARE_V10_ACTORS
+    PHP_EACH actors AS index => actor BEGIN
+      READ_ASCII (actor + 0x80) cre (8) NULL
+      PATCH_IF (~%cre%~ STRING_EQUAL_CASE ~TANARRI~) BEGIN
+        LPF cie_embedded_cre INT_VAR actor RET emb = offset END
+        PATCH_IF emb BEGIN
+          WRITE_SHORT (emb + 0x24) 235
+          WRITE_SHORT (emb + 0x26) 235
+          WRITE_BYTE  (emb + 0x234) 12
+          WRITE_BYTE  (emb + 0x235) 12
+          WRITE_BYTE  (emb + 0x236) 12
+        END
+      END
+    END
+  BUT_ONLY
+
+  // 9. Patch D5YXUN (and any other script on TANARRI): strip SCS infinite loops & DW#FIEHP,
+  //    then install Yxunomei's phased Chapter-2 combat blocks idempotently.
+  OUTER_SET $cie_yxu_scripts(~%cie_yxu_main_script%~) = 1
+  OUTER_SET bx1 = cie_yxu_girl_x - 70
+  OUTER_SET by1 = cie_yxu_girl_y + 55
+  OUTER_SET bx2 = cie_yxu_girl_x + 70
+  OUTER_SET by2 = cie_yxu_girl_y + 55
+  OUTER_SPRINT cie_b1 ~%bx1%.%by1%~
+  OUTER_SPRINT cie_b2 ~%bx2%.%by2%~
+
+  ACTION_PHP_EACH cie_yxu_scripts AS script => unused BEGIN
+    ACTION_IF FILE_EXISTS_IN_GAME ~%script%.bcs~ BEGIN
+      COPY_EXISTING ~%script%.bcs~ ~override~
+        DECOMPILE_AND_PATCH BEGIN
+          PATCH_FOR_EACH tok IN
+            ~"dw#fiehp"~
+            ~"initialbuff"~
+            ~MARILITH_PROTECTION_FROM_MAGIC_WEAPONS~ ~"spin226"~
+            ~INNATE_FIEND_STONE_SKIN~ ~"spin225"~
+            ~INNATE_FIEND_BLADE_BARRIER~ ~"spin218"~
+            ~MARILITH_ANIMATE_DEAD~ ~"spin227"~ ~WIZARD_ANIMATE_DEAD~
+            ~MARILITH_CLOUDKILL~ ~"spin228"~ ~WIZARD_CLOUDKILL~
+            ~INNATE_FIEND_TRUE_SIGHT~ ~"spin205"~
+            ~INNATE_FIEND_DISPEL_MAGIC~ ~"spin214"~ ~HaveSpellRES("CIEYXUDI")~
+          BEGIN
+            LPF cie_remove_baf_blocks STR_VAR text = EVAL ~%tok%~ RET removed END
+          END
+        END
+      BUT_ONLY
+    END
+  END
+  LAF cie_write_script_blocks STR_VAR script = EVAL ~%cie_yxu_main_script%~ marker = ~"CIE_YXU_OPEN"~
+    source = ~chriz-iwd-encounters/baf/cie_yxunomei_combat.baf~ END
+  PRINT ~chriz-iwd-encounters: Yxunomei calibrated (235 HP, Lv 12, 1x opening PFMW, <50% Blood War frenzy, Lv-11 Remove Magic, 40s Cloudkill, 38s Histachii brood).~
+END
+
+// Two yuan-ti mages (CIEYXM1, CIEYXM2) wait for YXUN_ATTACK and pursue the party.
 DEFINE_ACTION_FUNCTION cie_yxunomei_mages BEGIN
   OUTER_SET mages = 0
   COPY_EXISTING ~%cie_yxu_area_script%.bcs~ ~override~
@@ -93,39 +359,38 @@ DEFINE_ACTION_FUNCTION cie_yxunomei_mages BEGIN
     END
   BUT_ONLY
   COMPILE ~chriz-iwd-encounters/baf/cieyxpur.baf~
-  OUTER_FOR (n = 0; n < 3; n += 1) BEGIN
+  OUTER_FOR (n = 0; n < 2; n += 1) BEGIN
     OUTER_SPRINT mage ~YUANMAG~
     ACTION_IF VARIABLE_IS_SET $cie_yxu_mage(~%n%~) BEGIN
       OUTER_SPRINT mage $cie_yxu_mage(~%n%~)
     END
     OUTER_SET j = n + 1
     OUTER_SPRINT clone ~CIEYXM%j%~
-    ACTION_IF FILE_EXISTS_IN_GAME ~%mage%.cre~ BEGIN
-      COPY_EXISTING ~%mage%.cre~ ~override/%clone%.cre~
-        LPF cie_read_script_slot INT_VAR offset = 0x248 RET previous = script END
-        WRITE_ASCII 0x248 ~CIEYXPUR~ (8)
-      ACTION_IF (~%previous%~ STRING_COMPARE ~~) AND (~%previous%~ STRING_COMPARE_CASE ~CIEYXPUR~)
-          AND FILE_EXISTS_IN_GAME ~%previous%.bcs~ BEGIN
-        COPY_EXISTING ~%previous%.bcs~ ~override/CIEYXA%j%.bcs~
-        EXTEND_TOP ~CIEYXA%j%.bcs~ ~chriz-iwd-encounters/baf/cieyxpur.baf~
-        COPY_EXISTING ~%clone%.cre~ ~override~
-          WRITE_ASCIIE 0x248 ~CIEYXA%j%~ (8)
+    ACTION_IF !(~%mage%~ STRING_EQUAL_CASE ~%clone%~) BEGIN
+      ACTION_IF FILE_EXISTS_IN_GAME ~%mage%.cre~ BEGIN
+        COPY_EXISTING ~%mage%.cre~ ~override/%clone%.cre~
+          LPF cie_read_script_slot INT_VAR offset = 0x248 RET previous = script END
+          WRITE_ASCII 0x248 ~CIEYXPUR~ (8)
+        ACTION_IF (~%previous%~ STRING_COMPARE ~~)
+            AND (~%previous%~ STRING_COMPARE_CASE ~CIEYXPUR~)
+            AND (~%previous%~ STRING_COMPARE_CASE ~CIEYXA%j%~)
+            AND FILE_EXISTS_IN_GAME ~%previous%.bcs~ BEGIN
+          COPY_EXISTING ~%previous%.bcs~ ~override/CIEYXA%j%.bcs~
+          EXTEND_TOP ~CIEYXA%j%.bcs~ ~chriz-iwd-encounters/baf/cieyxpur.baf~
+          COPY_EXISTING ~%clone%.cre~ ~override~
+            WRITE_ASCIIE 0x248 ~CIEYXA%j%~ (8)
+        END
+      END ELSE BEGIN
+        PRINT ~chriz-iwd-encounters: the mage source %mage%.cre is absent.~
       END
-    END ELSE BEGIN
-      PRINT ~chriz-iwd-encounters: the mage source %mage%.cre is absent.~
     END
   END
   LAF cie_write_script_blocks STR_VAR script = EVAL ~%cie_yxu_area_script%~ marker = ~"#spawn_group_0"~
     source = ~chriz-iwd-encounters/baf/cie_yxunomei_mages.baf~ END
 END
 
-// Her champions: every placement of a Yuan-ti Champion (YUCHAMP, CDYUCHAM) that the
-// placement names (actor flag bit 3) jumps next to her once she has appeared, unless it
-// is dead or charmed. It moves into the team of her guards (the GNTEAM script of
-// the placements that run D5YXNATK), so the High Torturer's team does not turn
-// hostile through it.
+// Her champions jump to her side and join her guards' team when she appears.
 DEFINE_ACTION_FUNCTION cie_yxunomei_champions BEGIN
-  // area actor script slots as script levels (SCRLEV.IDS), by offset
   ACTION_DEFINE_ASSOCIATIVE_ARRAY cie_yxu_level BEGIN
     80 => ~OVERRIDE~
     88 => ~GENERAL~
@@ -172,45 +437,39 @@ DEFINE_ACTION_FUNCTION cie_yxunomei_champions BEGIN
           WRITE_ASCIIE actor ~%name%~ (32)
           WRITE_LONG (actor + 0x28) (flags BOR 8)
         END
-        PATCH_IF 1 BEGIN
-          // scripts address area actors by their name without spaces
-          INNER_PATCH_SAVE name ~%name%~ BEGIN
-            REPLACE_TEXTUALLY ~ ~ ~~
-          END
-          SPRINT level ~~
-          FOR (slot = 0x50; slot < 0x80; slot += 8) BEGIN
-            LPF cie_read_script_slot INT_VAR offset = (actor + slot) RET script END
-            PATCH_IF ((~%script%~ STRING_CONTAINS_REGEXP ~^GNTEAM~) = 0) AND (~%level%~ STRING_EQUAL ~~) BEGIN
-              SPRINT level $cie_yxu_level(~%slot%~)
-            END
-          END
-          PATCH_IF (~%level%~ STRING_EQUAL ~~) BEGIN SPRINT level ~SPECIFICS~ END
-          SET cie_yxu_champions += 1
-          SPRINT $cie_yxu_champion_name(~%cie_yxu_champions%~) ~%name%~
-          SPRINT $cie_yxu_champion_team(~%cie_yxu_champions%~) ~%level%~
-        END ELSE BEGIN
-          SPRINT cie_yxu_unnamed ~%cie_yxu_unnamed% %name%~
+        INNER_PATCH_SAVE name ~%name%~ BEGIN
+          REPLACE_TEXTUALLY ~ ~ ~~
         END
+        SPRINT level ~~
+        FOR (slot = 0x50; slot < 0x80; slot += 8) BEGIN
+          LPF cie_read_script_slot INT_VAR offset = (actor + slot) RET script END
+          PATCH_IF ((~%script%~ STRING_CONTAINS_REGEXP ~^GNTEAM~) = 0) AND (~%level%~ STRING_EQUAL ~~) BEGIN
+            SPRINT level $cie_yxu_level(~%slot%~)
+          END
+        END
+        PATCH_IF (~%level%~ STRING_EQUAL ~~) BEGIN SPRINT level ~SPECIFICS~ END
+        SET cie_yxu_champions += 1
+        SPRINT $cie_yxu_champion_name(~%cie_yxu_champions%~) ~%name%~
+        SPRINT $cie_yxu_champion_team(~%cie_yxu_champions%~) ~%level%~
       END
     END
   BUT_ONLY
   OUTER_FOR (cie_n = 1; cie_n <= cie_yxu_champions; cie_n += 1) BEGIN
-    // beside where she appears, left and right of her (walkable on the base game's map)
     OUTER_SET x = cie_yxu_girl_x + ((cie_n BAND 1) ? (0 - 70) : 70)
     OUTER_SET y = cie_yxu_girl_y + 40
     OUTER_SPRINT cie_point ~%x%.%y%~
     OUTER_SPRINT cie_champion $cie_yxu_champion_name(~%cie_n%~)
     OUTER_SPRINT level $cie_yxu_champion_team(~%cie_n%~)
-    OUTER_SPRINT cie_team_line ~~
     OUTER_SPRINT cie_team_line ~
     ActionOverride("%cie_champion%",ChangeAIScript("%cie_yxu_team%",%level%))~
-    EXTEND_TOP ~%cie_yxu_area_script%.bcs~ ~chriz-iwd-encounters/baf/cie_yxunomei_champion.baf~ EVALUATE_BUFFER
+    LAF cie_write_script_blocks STR_VAR script = EVAL ~%cie_yxu_area_script%~
+      marker = EVAL ~"CIE_YXU_CHAMPION_%cie_n%"~
+      source = ~chriz-iwd-encounters/baf/cie_yxunomei_champion.baf~ END
   END
   PRINT ~chriz-iwd-encounters: %cie_yxu_champions% champion(s) come to Yxunomei's side when she appears (her guards' team: %cie_yxu_team%).~
 END
 
-// Hard and Insane: yuan-ti elites (YUAEWSW) one round after she appears, at points
-// of her room (walkable on the base game's map) relative to where she appears.
+// Hard and Insane: yuan-ti elites (YUAEWSW) one round after she appears.
 DEFINE_ACTION_FUNCTION cie_yxunomei_elites BEGIN
   OUTER_SPRINT cie_elite ~YUAEWSW~
   ACTION_IF (!FILE_EXISTS_IN_GAME ~%cie_elite%.cre~) BEGIN
@@ -225,13 +484,14 @@ DEFINE_ACTION_FUNCTION cie_yxunomei_elites BEGIN
     OUTER_SET x = cie_yxu_girl_x + 83
     OUTER_SET y = cie_yxu_girl_y + 168
     OUTER_SPRINT cie_e3 ~%x%.%y%~
-    EXTEND_TOP ~%cie_yxu_area_script%.bcs~ ~chriz-iwd-encounters/baf/cie_yxunomei_elites.baf~ EVALUATE_BUFFER
+    LAF cie_write_script_blocks STR_VAR script = EVAL ~%cie_yxu_area_script%~
+      marker = ~"CIE_YXU_ELITES"~
+      source = ~chriz-iwd-encounters/baf/cie_yxunomei_elites.baf~ END
     PRINT ~chriz-iwd-encounters: on Hard two and on Insane three yuan-ti elites come into Yxunomei's room ([%cie_e1%], [%cie_e2%], [%cie_e3%]).~
   END
 END
 
-// The pentagram's traps (trap regions within 400 pixels of where she appears) get
-// copies of their scripts that go off for the party's side only ([GOODCUTOFF]).
+// The pentagram's traps go off for the party's side only ([GOODCUTOFF]).
 DEFINE_ACTION_FUNCTION cie_yxunomei_traps BEGIN
   OUTER_SET cie_yxu_copies = 0
   ACTION_BASH_FOR ~chriz-iwd-encounters/placements/ar4005~ ~.*\.region~ BEGIN
@@ -263,8 +523,6 @@ DEFINE_ACTION_FUNCTION cie_yxunomei_traps BEGIN
   END
 END
 
-// A trap region (ARE V1.0 region type 0) with a script whose box centre lies within
-// 400 pixels of where Yxunomei appears.
 DEFINE_PATCH_FUNCTION cie_yxunomei_trap_near
   INT_VAR region = 0 girl_x = 0 girl_y = 0
   RET near script
@@ -280,10 +538,6 @@ BEGIN
   SET near = (type = 0) AND (~%script%~ STRING_COMPARE ~~) AND (dx * dx + dy * dy <= 400 * 400)
 END
 
-// SCS 35.21 gives her fiend AI a block that casts DW#BATEL (a balor's telekinesis)
-// at fighters and monks on Hard and Insane. SCS installs that spell only outside
-// IWD:EE; without it, the block only sets her one-round spell timer. Without the
-// spell file the block goes.
 DEFINE_ACTION_FUNCTION cie_yxunomei_telekinesis BEGIN
   ACTION_IF (FILE_EXISTS_IN_GAME ~tanarri.cre~) AND (!FILE_EXISTS_IN_GAME ~dw#batel.spl~) BEGIN
     ACTION_CLEAR_ARRAY cie_yxu_scripts

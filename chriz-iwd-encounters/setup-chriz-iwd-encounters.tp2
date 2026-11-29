@@ -1,6 +1,6 @@
 BACKUP ~weidu_external/backup/chriz-iwd-encounters~
 AUTHOR ~Christopher Hermann (github.com/Chrizhermann/chriz-iwd-encounters)~
-VERSION ~v0.3.4~
+VERSION ~v0.3.5~
 
 ALWAYS
   INCLUDE ~chriz-iwd-encounters/lib/cie_shared.tpa~
@@ -77,6 +77,13 @@ REQUIRE_PREDICATE GAME_IS ~iwdee~ @9000
 REQUIRE_PREDICATE (FILE_EXISTS_IN_GAME ~ar4005.are~) AND (FILE_EXISTS_IN_GAME ~tanarri.cre~) @9004
 INCLUDE ~chriz-iwd-encounters/lib/cie_yxunomei.tpa~
 LAF cie_yxunomei END
+
+BEGIN @315 DESIGNATED 315
+LABEL ~chriz-iwd-encounters-yxunomei-hotfix~
+REQUIRE_PREDICATE GAME_IS ~iwdee~ @9000
+REQUIRE_PREDICATE (FILE_EXISTS_IN_GAME ~ar4005.are~) AND (FILE_EXISTS_IN_GAME ~tanarri.cre~) @9004
+INCLUDE ~chriz-iwd-encounters/lib/cie_yxunomei.tpa~
+LAF cie_yxunomei_hotfix END
 
 BEGIN @320 DESIGNATED 320
 LABEL ~chriz-iwd-encounters-kuldahar-raid~

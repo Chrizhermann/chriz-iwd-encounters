@@ -1,0 +1,195 @@
+// chriz-iwd-encounters 310 / 315: Yxunomei's Chapter-2 combat pacing on D5YXUN.
+// Every block carries "CIE_YXU_OPEN" so cie_write_script_blocks replaces the full
+// set cleanly and idempotently on reinstall or hotpatch.
+
+IF
+  %cie_yxu_appeared%
+  Global("CIE_YXU_OPEN","LOCALS",0)
+  Allegiance(Myself,ENEMY)
+  See(NearestEnemyOf(Myself))
+  DifficultyGT(NORMAL)
+THEN
+  RESPONSE #100
+    SetGlobal("CIE_YXU_OPEN","LOCALS",1)
+    SetGlobalTimer("cie_yxu_cloudkill","LOCALS",12)
+    SetGlobalTimer("cie_yxu_dispel","LOCALS",18)
+    SetGlobalTimer("cie_yxu_brood","LOCALS",24)
+    ReallyForceSpell(Myself,WIZARD_STONE_SKIN)
+    ReallyForceSpellRES("CIEYXPFW",Myself)
+    Continue()
+END
+
+IF
+  %cie_yxu_appeared%
+  Global("CIE_YXU_OPEN","LOCALS",0)
+  Allegiance(Myself,ENEMY)
+  See(NearestEnemyOf(Myself))
+  !DifficultyGT(NORMAL)
+THEN
+  RESPONSE #100
+    SetGlobal("CIE_YXU_OPEN","LOCALS",1)
+    SetGlobalTimer("cie_yxu_cloudkill","LOCALS",18)
+    SetGlobalTimer("cie_yxu_dispel","LOCALS",24)
+    SetGlobalTimer("cie_yxu_brood","LOCALS",30)
+    ReallyForceSpell(Myself,WIZARD_STONE_SKIN)
+    Continue()
+END
+
+IF
+  Global("CIE_YXU_OPEN","LOCALS",1)
+  Global("CIE_YXU_FRENZY","LOCALS",0)
+  Allegiance(Myself,ENEMY)
+  HPPercentLT(Myself,50)
+  DifficultyGT(NORMAL)
+  See(FourthNearestEnemyOf(Myself))
+THEN
+  RESPONSE #100
+    SetGlobal("CIE_YXU_FRENZY","LOCALS",1)
+    SetGlobalTimer("castspell","LOCALS",6)
+    DisplayStringHead(Myself,@3102)
+    CreateVisualEffectObject("DDOORH",Myself)
+    JumpToObject(FourthNearestEnemyOf(Myself))
+    CreateVisualEffectObject("DDOORH",Myself)
+    ReallyForceSpell(Myself,WIZARD_STONE_SKIN)
+    ReallyForceSpellRES("CIEYXBLB",Myself)
+    ReallyForceSpellRES("CIEYXIHS",Myself)
+    AttackOneRound(FourthNearestEnemyOf(Myself))
+END
+
+IF
+  Global("CIE_YXU_OPEN","LOCALS",1)
+  Global("CIE_YXU_FRENZY","LOCALS",0)
+  Allegiance(Myself,ENEMY)
+  HPPercentLT(Myself,50)
+  DifficultyGT(NORMAL)
+  See(SecondNearestEnemyOf(Myself))
+THEN
+  RESPONSE #100
+    SetGlobal("CIE_YXU_FRENZY","LOCALS",1)
+    SetGlobalTimer("castspell","LOCALS",6)
+    DisplayStringHead(Myself,@3102)
+    CreateVisualEffectObject("DDOORH",Myself)
+    JumpToObject(SecondNearestEnemyOf(Myself))
+    CreateVisualEffectObject("DDOORH",Myself)
+    ReallyForceSpell(Myself,WIZARD_STONE_SKIN)
+    ReallyForceSpellRES("CIEYXBLB",Myself)
+    ReallyForceSpellRES("CIEYXIHS",Myself)
+    AttackOneRound(SecondNearestEnemyOf(Myself))
+END
+
+IF
+  Global("CIE_YXU_OPEN","LOCALS",1)
+  Global("CIE_YXU_FRENZY","LOCALS",0)
+  Allegiance(Myself,ENEMY)
+  HPPercentLT(Myself,50)
+  DifficultyGT(NORMAL)
+  See(NearestEnemyOf(Myself))
+THEN
+  RESPONSE #100
+    SetGlobal("CIE_YXU_FRENZY","LOCALS",1)
+    SetGlobalTimer("castspell","LOCALS",6)
+    DisplayStringHead(Myself,@3102)
+    CreateVisualEffectObject("DDOORH",Myself)
+    JumpToObject(NearestEnemyOf(Myself))
+    CreateVisualEffectObject("DDOORH",Myself)
+    ReallyForceSpell(Myself,WIZARD_STONE_SKIN)
+    ReallyForceSpellRES("CIEYXBLB",Myself)
+    ReallyForceSpellRES("CIEYXIHS",Myself)
+    AttackOneRound(NearestEnemyOf(Myself))
+END
+
+IF
+  Global("CIE_YXU_OPEN","LOCALS",1)
+  Allegiance(Myself,ENEMY)
+  DifficultyGT(NORMAL)
+  !GlobalTimerNotExpired("castspell","LOCALS")
+  HasItem("POTN14",Myself)
+  !StateCheck(Myself,STATE_HASTED)
+  See(NearestEnemyOf(Myself))
+THEN
+  RESPONSE #100
+    SetGlobalTimer("castspell","LOCALS",6)
+    UseItem("POTN14",Myself)
+END
+
+IF
+  Global("CIE_YXU_OPEN","LOCALS",1)
+  Allegiance(Myself,ENEMY)
+  DifficultyGT(NORMAL)
+  !GlobalTimerNotExpired("castspell","LOCALS")
+  !GlobalTimerNotExpired("cie_yxu_truesight","LOCALS")
+  See(NearestEnemyOf(Myself))
+  OR(6)
+    StateCheck(NearestEnemyOf(Myself),STATE_MIRRORIMAGE)
+    StateCheck(NearestEnemyOf(Myself),STATE_IMPROVEDINVISIBILITY)
+    StateCheck(SecondNearestEnemyOf(Myself),STATE_MIRRORIMAGE)
+    StateCheck(SecondNearestEnemyOf(Myself),STATE_IMPROVEDINVISIBILITY)
+    StateCheck(ThirdNearestEnemyOf(Myself),STATE_MIRRORIMAGE)
+    StateCheck(ThirdNearestEnemyOf(Myself),STATE_IMPROVEDINVISIBILITY)
+THEN
+  RESPONSE #100
+    SetGlobalTimer("castspell","LOCALS",6)
+    SetGlobalTimer("cie_yxu_truesight","LOCALS",60)
+    DisplayStringHead(Myself,@3101)
+    ForceSpellRES("CIEYXTRU",Myself)
+END
+
+IF
+  Global("CIE_YXU_OPEN","LOCALS",1)
+  Allegiance(Myself,ENEMY)
+  DifficultyGT(NORMAL)
+  !GlobalTimerNotExpired("castspell","LOCALS")
+  !GlobalTimerNotExpired("cie_yxu_dispel","LOCALS")
+  See(NearestEnemyOf(Myself))
+THEN
+  RESPONSE #100
+    SetGlobalTimer("castspell","LOCALS",6)
+    SetGlobalTimer("cie_yxu_dispel","LOCALS",42)
+    ForceSpellRES("CIEYXUDI",NearestEnemyOf(Myself))
+END
+
+IF
+  Global("CIE_YXU_OPEN","LOCALS",1)
+  Allegiance(Myself,ENEMY)
+  DifficultyGT(EASY)
+  !GlobalTimerNotExpired("castspell","LOCALS")
+  !GlobalTimerNotExpired("cie_yxu_cloudkill","LOCALS")
+  See(ThirdNearestEnemyOf(Myself))
+THEN
+  RESPONSE #100
+    SetGlobalTimer("castspell","LOCALS",6)
+    SetGlobalTimer("cie_yxu_cloudkill","LOCALS",40)
+    ForceSpellRES("CIEYXCLK",ThirdNearestEnemyOf(Myself))
+END
+
+IF
+  Global("CIE_YXU_OPEN","LOCALS",1)
+  Allegiance(Myself,ENEMY)
+  DifficultyGT(EASY)
+  !GlobalTimerNotExpired("castspell","LOCALS")
+  !GlobalTimerNotExpired("cie_yxu_cloudkill","LOCALS")
+  See(NearestEnemyOf(Myself))
+THEN
+  RESPONSE #100
+    SetGlobalTimer("castspell","LOCALS",6)
+    SetGlobalTimer("cie_yxu_cloudkill","LOCALS",40)
+    ForceSpellRES("CIEYXCLK",NearestEnemyOf(Myself))
+END
+
+IF
+  Global("CIE_YXU_OPEN","LOCALS",1)
+  Allegiance(Myself,ENEMY)
+  DifficultyGT(NORMAL)
+  !GlobalTimerNotExpired("castspell","LOCALS")
+  !GlobalTimerNotExpired("cie_yxu_brood","LOCALS")
+  See(NearestEnemyOf(Myself))
+THEN
+  RESPONSE #100
+    SetGlobalTimer("castspell","LOCALS",6)
+    SetGlobalTimer("cie_yxu_brood","LOCALS",38)
+    DisplayStringHead(Myself,@3103)
+    CreateVisualEffect("MSUMM1H",[%cie_b1%])
+    CreateCreature("CIEYXBR1",[%cie_b1%],S)
+    CreateVisualEffect("MSUMM1H",[%cie_b2%])
+    CreateCreature("CIEYXBR1",[%cie_b2%],S)
+END
