@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.3.5 (2026-11-30)
+
+- **310 & 315 (Yxunomei's temple & Dragon's Eye boss hotfix):**
+  - **Replaces SCS 35.21's infinite ToB Marilith cooldown loops with a Chapter-2 boss fight (`TANARRI`, `D5YXUN`):** SCS component `6510` gave Yxunomei infinitely self-renewing *Protection from Magical Weapons* (`24 s` duration on a `30 s` cooldown alongside `+1`/normal weapon immunity = 80 % invulnerability), 18 s infinite *Stoneskin*, and 30 s infinite *Animate Dead* at Lv 18–20 against a ~135k XP Chapter-2 party without *Breach*. Yxunomei now has **`235` final HP** (`DW#FIEHP` percentage boost removed) and **caster level `12/12/12`** so party *Dispel/Remove Magic* has a real chance against her buffs.
+  - **Phased combat & temple flavor:** Opens once with *Stoneskin* + **1× *Protection from Magical Weapons* (`CIEYXPFW`, `24 s` on Core Rules+, never repeats)**; pulses the **Heartstone Gem** for *True Sight* (`CIEYXTRU`, `@3101`); pressures chokepoints on staggered ~40 s timers with *Cloudkill* (`CIEYXCLK`, `40 s`), **caster-level-11 Abjuration *Remove Magic*** (`CIEYXUDI`, `42 s`), and **Defiled Temple Histachii** rising from the sanctum pentagram (`2× CIEYXBR1`, `42 HP, 0 XP`, `38 s`, `@3103`); and below **50 % HP** unleashes a **one-time six-armed Blood War frenzy** (`@3102`: backline teleport + 2nd *Stoneskin* + `18 s` *Blade Barrier* `CIEYXBLB` + `12 s` *Improved Haste* `CIEYXIHS` at `8 APR`).
+  - **Reduced external mage spam & additive hotpatch (`315`):** Trims Yxunomei's spawned Yuan-ti Mages from `3` to `2` (`CIEYXM1`–`2`) and ships standalone idempotent hotfix component **`315`** (`chriz-iwd-encounters-yxunomei-hotfix`) for existing `Chriz Easy IWD` installations.
+
 ## v0.3.4 (2026-11-27)
 
 - **Shared core (`cie_set_core`):** Fixes triple-stacked AC/THAC0/APR inflation across all bespoke `CIE4xx` and `CIE5xx` elites by stripping inherited donor `opcode 233` weapon High/Grandmastery bonuses and parameterizing explicit `STR`/`DEX` ability scores instead of forcing `STR 19` (`+3/+7`) and `DEX 17` (`-3 AC`) on every creature.

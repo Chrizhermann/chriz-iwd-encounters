@@ -20,7 +20,7 @@ spec.loader.exec_module(fixture)
 check = fixture.check
 WEIDU, REFERENCE, SCENARIO = sys.argv[1], Path(sys.argv[2]), sys.argv[3] if len(sys.argv) > 3 else "base"
 sys.argv[1:] = []
-COMPONENTS = [100, 110, 120, 200, *range(300, 421, 10), 425, 500]
+COMPONENTS = [100, 110, 120, 200, 300, 310, 315, *range(320, 421, 10), 425, 500]
 
 
 def word(data, offset):
@@ -406,7 +406,7 @@ END
         code, text = self.results[-1]
         self.assertEqual(code, 0, text[-6000:])
         self.assertNotRegex(text, r"(?i)\b(?:ERROR|WARNING)\b")
-        self.assertEqual(text.count("SUCCESSFULLY INSTALLED"), 19)
+        self.assertEqual(text.count("SUCCESSFULLY INSTALLED"), 20)
         if SCENARIO in {"base","stack"}:
             checked=subprocess.run([sys.executable,"-I",str(ROOT/"tests/check_install.py"),str(self.game)],capture_output=True,text=True)
             (self.folder/("check-%d.log"%len(self.results))).write_text(checked.stdout,encoding="utf-8")
@@ -420,15 +420,15 @@ END
         for name, hp in [("JORIL",185),("ILMADIA",135),("IDOL",225),("ICASA",650),
                          ("DLSGEM",250),("LORDM",350),("KAOROG",45),("KAOROGE",70),
                          ("HARALD",185),("CPMUMG",215),("CIEPOQ",310),("CIESENTR",240),
-                         ("LICH",115),("LICH2",115),("KAYLESSA",175)]:
+                         ("LICH",115),("LICH2",115),("KAYLESSA",175),("TANARRI",235)]:
             with self.subTest(name=name):
                 d = self.res.get(name,"CRE")
                 self.assertEqual((word(d,0x24), word(d,0x26)), (hp,hp))
-                if SCENARIO == "edited" and name not in {"CIEPOQ","CIESENTR","LICH","LICH2"}:
+                if SCENARIO == "edited" and name not in {"CIEPOQ","CIESENTR","LICH","LICH2","TANARRI"}:
                     self.assertEqual(d[0x20:0x24], b"TEST")
         self.assertEqual(self.res.get("BELHIF","CRE")[0x234:0x237], b"\x1a\x1a\x1a")
         self.assertEqual(long(self.res.get("BELHIF","CRE"), 0x28), 0xE256)
-        self.assertEqual(self.res.get("TANARRI","CRE")[0x234:0x237], b"\x12\x12\x12")
+        self.assertEqual(self.res.get("TANARRI","CRE")[0x234:0x237], b"\x0c\x0c\x0c")
         if SCENARIO=="edited":
             donor=self.res.get("SDELFCH1","CRE"); repaired=self.res.get("SDELFCH2","CRE")
             self.assertEqual(check.slot(repaired,0x268),"SHELFCS1")
@@ -459,7 +459,7 @@ END
 
     def test_03_missing_encounter_blocks(self):
         for area, markers in [("AR2100",[b"kaorog",b"kaoroge",b"cie_kul_wave"]),
-             ("AR4005",[b"cieyxm1",b"cieyxm2",b"cieyxm3",b"yxun_attack"]),
+             ("AR4005",[b"cieyxm1",b"cieyxm2",b"yxun_attack"]),
              ("AR9400",[b"cie_meb_guard",b"barrowwight",b"drowneddead"]),
              ("AR8012",[b"cie_idol_rally"]), ("AR9704",[b"cie5_harald_shades"]), ("AR9712",[])]:
             for marker in markers:

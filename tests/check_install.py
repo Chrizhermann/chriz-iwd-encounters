@@ -686,8 +686,8 @@ def main():
         for mage in mages:
             c.check(slot(res.get(mage, "CRE"), 0x248) == "CIEYXPUR", "the mage %s runs CIEYXPUR first" % mage)
         # copies of their own: the base game's YUANMAG also comes in AR4004
-        c.check(mages and all(m.startswith("CIEYXM") for m in mages),
-                "the spawn block creates its own copies of the mages (%s)" % ", ".join(mages))
+        c.check(len(mages) == 2 and all(m.startswith("CIEYXM") for m in mages),
+                "the spawn block creates 2 copies of the mages (%s)" % ", ".join(mages))
         c.check(b'"localscie_yxu_pursue"' in c.script("CIEYXPUR"), "CIEYXPUR walks the mages to the party")
         # the champions jump to her and join her guards' team
         off, = struct.unpack_from("<I", area, 0x54)
@@ -742,16 +742,32 @@ def main():
                     "Yxunomei's scripts do not cast the missing DW#BATEL (%s)" % ", ".join(own))
         tanarri = cres.get("TANARRI")
         if tanarri is not None:
-            c.check(tanarri[0x234:0x237] == b"\x12\x12\x12",
-                    "Yxunomei level bytes are 18/18/18 (%s)" % list(tanarri[0x234:0x237]))
-            if res.get("SPIN214", "SPL") is not None:
-                ydisp = res.get("CIEYXUDI", "SPL")
-                ydisp_rows = spl_effect_rows(ydisp) if ydisp else []
-                c.check(ydisp is not None and ydisp[0x25] == 1
-                        and any(r["opcode"] == 58 and r["p1"] == 18 and r["p2"] == 0x00020002 for r in ydisp_rows),
-                        "CIEYXUDI is Abjuration caster-level 18 Dispel Magic")
-                if res.get("D5YXUN", "BCS") is not None:
-                    c.check(b'"cieyxudi"' in c.script("D5YXUN"), "D5YXUN uses CIEYXUDI")
+            c.check(struct.unpack_from("<HH", tanarri, 0x24) == (235, 235) and tanarri[0x234:0x237] == b"\x0c\x0c\x0c",
+                    "Yxunomei has 235 HP and caster level 12/12/12 (hp=%s, lvls=%s)"
+                    % (struct.unpack_from("<HH", tanarri, 0x24), list(tanarri[0x234:0x237])))
+            mem_off, mem_cnt = struct.unpack_from("<II", tanarri, 0x2B0)
+            mem_sps = {tanarri[mem_off + i * 12:mem_off + i * 12 + 8].split(b"\0")[0].decode("latin-1").upper()
+                       for i in range(mem_cnt)}
+            bad_yxu = sorted(mem_sps & {"SPIN218", "SPIN225", "SPIN226", "SPIN227", "SPIN228"})
+            c.check(not bad_yxu, "Yxunomei carries no infinite SCS Marilith innates (%s)" % (", ".join(bad_yxu) or "ok"))
+            ydisp = res.get("CIEYXUDI", "SPL")
+            ydisp_rows = spl_effect_rows(ydisp) if ydisp else []
+            c.check(ydisp is not None and ydisp[0x25] == 1
+                    and any(r["opcode"] == 58 and r["p1"] == 11 and r["p2"] == 0x00020002 for r in ydisp_rows),
+                    "CIEYXUDI is Abjuration caster-level 11 Remove Magic")
+            ihs = res.get("CIEYXIHS", "SPL")
+            ihs_rows = spl_effect_rows(ihs) if ihs else []
+            c.check(ihs is not None and any(r["opcode"] == 16 and r["p2"] == 1 and r["duration"] == 12 for r in ihs_rows),
+                    "CIEYXIHS grants 12s Improved Haste for <50% HP frenzy")
+            brood = cres.get("CIEYXBR1")
+            c.check(brood is not None and struct.unpack_from("<I", brood, 0x14)[0] == 0
+                    and struct.unpack_from("<H", brood, 0x24)[0] == 42,
+                    "CIEYXBR1 Defiled Temple Histachii exists at 42 HP and 0 XP")
+            own = [s for s in (slot(tanarri, o) for o in CRE_SLOTS if o) if s]
+            yxu_sc = b"".join(c.script(s) for s in own)
+            c.check(all(tok in yxu_sc for tok in (b'"localscie_yxu_open"', b'"localscie_yxu_frenzy"', b'"cieyxpfw"', b'"cieyxihs"', b'"cieyxudi"', b'"cieyxclk"', b'"cieyxbr1"'))
+                    and not any(tok in yxu_sc for tok in (b'"dw#fiehp"', b" 3226 ", b" 3227 ", b'"spin226"', b'"spin227"')),
+                    "Yxunomei script runs phased v0.3.5 combat without infinite PFMW/Animate Dead loops")
 
     # 320: the orog raid on Kuldahar (only when installed: it brings CIEKULMA)
     area = res.get("AR2100", "ARE")

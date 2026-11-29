@@ -439,13 +439,14 @@ without SCS, and with a real party.
   talks, and the base game's difficulty script on them (`EFDELDEF`) removes them on
   their first round below Hard unless they see a party member. They have no orders to
   look for the party.
-- **Change:** the spawn waits for `YXUN_ATTACK` and creates copies of its mages
-  (`CIEYXM1`, `CIEYXM2`, ..., one per creature file it names) that run `CIEYXPUR` in
-  their override slot (the first to run; SCS's mage AI ends with a block that holds
-  every idle mage): when the mage has nothing to do and detects no enemy, it walks to
-  Player1. The originals stay as they are: the base game's `YUANMAG` also comes in
-  the hall before her rooms (`AR4004`; SCS gives that hall its own `DWYUMAG1`–`4`). The first round only marks the mage, so `EFDELDEF` still
-  decides in that round: below Hard (unless Heart of Winter is finished) the mages
+- **Change:** the spawn waits for `YXUN_ATTACK` and creates **two** copies of its mages
+  (`CIEYXM1`, `CIEYXM2`; reduced from three in `v0.3.5` so external *Remove Magic* spam
+  does not drown the boss duel) that run `CIEYXPUR` in their override slot (the first to
+  run; SCS's mage AI ends with a block that holds every idle mage): when the mage has
+  nothing to do and detects no enemy, it walks to Player1. The originals stay as they are:
+  the base game's `YUANMAG` also comes in the hall before her rooms (`AR4004`; SCS gives
+  that hall its own `DWYUMAG1`–`4`). The first round only marks the mage, so `EFDELDEF`
+  still decides in that round: below Hard (unless Heart of Winter is finished) the mages
   still leave, as in the base game.
 
 ### Her champions
@@ -496,13 +497,40 @@ without SCS, and with a real party.
 - SCS 35.21 component `6510` (improved fiends and celestials) changes `BELHIF.CRE` (`+0x28`) from his base-game / SoD animation `BELHIFET` (`0xE256`, `E256.INI` `MBE1` with `personal_space=3` and his `belhif1a`–`belhif9` combat/death voices) to `RAVER` (`0x7F2E`, Pit Fiend).
 - **Change:** restores `BELHIFET` (`IDS_OF_SYMBOL (~animate~ ~BELHIFET~)`, falling back to `0xE256`) on `BELHIF.CRE` (`+0x28`), matching the original IWD / IWD:EE / Siege of Dragonspear boss sprite and soundset regardless of install state or prior overrides.
 
-### Caster-level dispel
+### Chapter-2 boss calibration, Heartstone pulse, temple brood & `< 50 %` Blood War frenzy
 
-- `TANARRI.CRE` sets its class level bytes to 18 and replaces `SPIN214` with
-  `CIEYXUDI` (Abjuration school, projectile `461`, BG caster-level `opcode 58` at level 18
-  with `p2 = 0x00020002`, unconditional created-item wipes removed), rewritten across
-  her spellbook and AI script (`D5YXUN`), staying dangerous to buffed parties unless
-  countered by *Spell Immunity: Abjuration*.
+- **Problem with SCS 35.21 (`6510`):** SCS applies its generic BG2/ToB Level-20 Marilith
+  macro (`fiend.tpa` + `marilith.ssl`) to `TANARRI.CRE`, turning *Protection from Magical
+  Weapons* (`SPIN226`, 24 s duration on a 30 s cooldown alongside `IMMUNE2` normal/`+1`
+  weapon immunity = 80 % total weapon invulnerability), *Stoneskin* (`SPIN225`, 18 s),
+  *Animate Dead* (`SPIN227`, 30 s), *Cloudkill* (`SPIN228`, 30 s), and *Blade Barrier*
+  (`SPIN218`) into infinitely self-renewing innates against a ~135k XP Chapter-2 party
+  with zero 5th-level spells (*Breach*, *Lower Resistance*, *Spell Immunity*).
+- **Change (`v0.3.5`, both `310` and additive hotfix `315`):**
+  - `TANARRI.CRE` receives **`235` final HP** (`DW#FIEHP` percentage boost removed from her
+    script) and **caster level `12/12/12`**, stripping `SPIN205`/`214`/`218`/`225`–`228`
+    and `SPWI501`/`502` from her spellbook and removing their repeating blocks from `D5YXUN`.
+  - **Opening ward (`CIE_YXU_OPEN`):** casts *Stoneskin* #1 once (plus **1× *Protection
+    from Magical Weapons* `CIEYXPFW`, `24 s` on Core Rules and up**, never repeating) and
+    arms staggered opening timers (`12 s` / `18 s` / `24 s`).
+  - **Below 50 % HP (`CIE_YXU_FRENZY`, once per fight on Core Rules and up):** announces
+    `@3102`, teleports to a backline enemy (`FourthNearest` / `SecondNearest` / `Nearest`
+    with `DDOORH`), and applies *Stoneskin* #2 (her final Stoneskin), **1× *Blade Barrier***
+    (`CIEYXBLB`, `18 s`), and **2 rounds (`12 s`) of *Improved Haste*** (`CIEYXIHS`, `8 APR`
+    while active, dropping smoothly back to her `POTN14` normal Haste afterward).
+  - **Heartstone Gem & arena timers:** pulses *True Sight* (`CIEYXTRU`, `60 s` cooldown,
+    `@3101`) against Mirror Image / Improved Invisibility; casts **caster-level-11
+    Abjuration *Remove Magic*** (`CIEYXUDI`, `42 s` cooldown on Core Rules+); casts
+    *Cloudkill* (`CIEYXCLK`, `40 s` cooldown on Normal+); and calls **2× *Defiled Temple
+    Histachii*** (`CIEYXBR1`, `42 HP, AC 3, THAC0 12, 3 APR, 0 XP`, undroppable items,
+    `38 s` cooldown on Core Rules+, `@3103`) from the sanctum pentagram.
+
+## 315: Yxunomei loop hotfix
+
+Idempotent additive repair component (`chriz-iwd-encounters-yxunomei-hotfix`) for existing
+`Chriz Easy IWD` installations where `310` was already installed mid-stack: updates
+`AR4005`'s mage spawn to 2 mages (`CIEYXM1`–`2`) and applies the complete `v0.3.5`
+Yxunomei calibration (`TANARRI`, `D5YXUN`, `CIEYXPFW`/`BLB`/`IHS`/`TRU`/`CLK`/`UDI`/`BR1`).
 
 ### Not changed
 
