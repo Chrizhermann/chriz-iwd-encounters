@@ -917,6 +917,26 @@ BEGIN
   END
 END
 
+DEFINE_PATCH_FUNCTION cie_enable_actor_at
+  INT_VAR tx = 0 ty = 0
+  STR_VAR guard_prefix = ~CIE4~
+BEGIN
+  READ_LONG  0x54 aoff
+  READ_SHORT 0x58 acnt
+  SET plen = STRING_LENGTH ~%guard_prefix%~
+  SET done = 0
+  FOR (i = 0; i < acnt AND !done; ++i) BEGIN
+    SET here = aoff + 0x110 * i
+    READ_SHORT (here + 0x20) ax
+    READ_SHORT (here + 0x22) ay
+    READ_ASCII here anm (plen) NULL
+    PATCH_IF (ax = tx) AND (ay = ty) AND (~%anm%~ STRING_COMPARE_CASE ~%guard_prefix%~) BEGIN
+      WRITE_LONG (here + 0x40) 0xffffffff
+      SET done = 1
+    END
+  END
+END
+
 // Authoritative placement of a bespoke actor from a 0x110 .actor template.
 DEFINE_PATCH_FUNCTION cie_place_actor
   STR_VAR template = ~~

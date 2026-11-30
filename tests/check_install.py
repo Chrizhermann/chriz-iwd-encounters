@@ -1091,9 +1091,9 @@ def main():
 
     # 420: Main campaign overhaul (Chapters 2-6)
     if expect(420, cres.get("CIE401") is not None):
-        cie4_expected = [401, 402, 403, 404, 405, 406, 407, 410, 411, 412, 413, 414, 416, 417, 420, 421, 422, 423, 425, 426, 427]
+        cie4_expected = [401, 402, 403, 404, 405, 406, 407, 410, 411, 412, 413, 414, 416, 417, 418, 419, 420, 421, 422, 423, 424, 425, 426, 427]
         missing4 = ["CIE%d" % n for n in cie4_expected if "CIE%d" % n not in cres]
-        c.check(not missing4, "all 21 CIE4xx squad and apex creatures exist (%s)" % (", ".join(missing4) or "ok"))
+        c.check(not missing4, "all 24 CIE4xx squad and apex creatures exist (%s)" % (", ".join(missing4) or "ok"))
         # Verify zero hidden op233 proficiencies except CIE427 (explicit 2* short sword backstabber)
         leaked_233 = [f"CIE{n}" for n in cie4_expected if n != 427 and any(op == 233 for op, _, _, _ in cre_effects(cres[f"CIE{n}"]))]
         c.check(not leaked_233, "no CIE4xx elite leaks hidden donor weapon Grandmastery (%s)" % (", ".join(leaked_233) or "ok"))
@@ -1188,12 +1188,28 @@ def main():
             dv_cnt = sum(1 for i in range(cnt51)
                          if struct.unpack_from("<I", a5104, off51 + i * 0x110 + 0x40)[0] != 0
                          and slot(a5104, off51 + i * 0x110 + 0x50) == "#5104_DV")
-            c.check(dv_cnt == 2, "AR5104 preserves 2 active #5104_DV guards (%d)" % dv_cnt)
+            active51 = [resref(a5104, off51 + i * 0x110 + 0x80) for i in range(cnt51)
+                        if struct.unpack_from("<I", a5104, off51 + i * 0x110 + 0x40)[0] != 0]
+            c.check(dv_cnt == 2 and sorted(active51) == ["CIE410", "CIE410", "CIE411", "CIE412"],
+                    "AR5104 keeps only the 4-member Bladesinger Circle with 2 #5104_DV guards (%s)" % active51)
+        a6002 = res.get("AR6002", "ARE")
+        if a6002:
+            off60, cnt60 = struct.unpack_from("<I", a6002, 0x54)[0], struct.unpack_from("<H", a6002, 0x58)[0]
+            active60 = [resref(a6002, off60 + i * 0x110 + 0x80) for i in range(cnt60)
+                        if struct.unpack_from("<I", a6002, off60 + i * 0x110 + 0x40)[0] != 0]
+            c.check({"CIE418", "CIE419", "CIE424"} <= set(active60),
+                    "AR6002 places CIE418, CIE419 and CIE424 on the first bridge")
+        for bcs_nm, forbidden in (("AR4004", (b'"dwyumag1"', b'"dwyumag2"', b'"dwyumag4"')),
+                                  ("AR8007", (b'"dwkrmag2"', b'"dwkrmag3"', b'"dwkrmag4"'))):
+            bt_sc = c.script(bcs_nm)
+            if bt_sc:
+                leaked_sp = [f.decode("ascii") for f in forbidden if f in bt_sc]
+                c.check(not leaked_sp, "%s.BCS trims redundant SCS scripted mages (%s)" % (bcs_nm, ", ".join(leaked_sp) or "ok"))
         gfn = cres.get("GIANTFN")
         c.check(gfn is None or gfn[0x53] == 2, "GIANTFN upgraded to 2 APR")
 
-    # 420 / 425: Dragon's Eye Lv 2 & Severed Hand quest kill-counter thresholds (and 425 hotpatch flag repair)
-    run_q_checks = (bool({420, 425} & installed) if installed is not None else cres.get("CIE401") is not None)
+    # 420 / 425 / 426: Dragon's Eye Lv 2 & Severed Hand quest kill-counter thresholds (and 425 hotpatch flag repair)
+    run_q_checks = (bool({420, 425, 426} & installed) if installed is not None else cres.get("CIE401") is not None)
     if run_q_checks:
         kay_dlg = res.get("DKAYLESS", "DLG")
         if kay_dlg:
@@ -1205,14 +1221,14 @@ def main():
             if dd:
                 gt_vals = [int(x) for x in re.findall(rb'GlobalGT\("SPRITE_IS_DEADTalonite","GLOBAL",(\d+)\)', dd, re.I)]
                 lt_vals = [int(x) for x in re.findall(rb'GlobalLT\("SPRITE_IS_DEADTalonite","GLOBAL",(\d+)\)', dd, re.I)]
-                c.check(all(v == 5 for v in gt_vals) and all(v == 6 for v in lt_vals) and bool(gt_vals or lt_vals),
-                        "%s.DLG Talonite thresholds are >5/<6 (GT=%s, LT=%s)" % (dlg_name, gt_vals, lt_vals))
+                c.check(all(v == 4 for v in gt_vals) and all(v == 5 for v in lt_vals) and bool(gt_vals or lt_vals),
+                        "%s.DLG Talonite thresholds are >4/<5 (GT=%s, LT=%s)" % (dlg_name, gt_vals, lt_vals))
         for area_bcs in ("AR4001", "AR4003"):
             bt = c.script(area_bcs)
             if bt:
                 t_vals = [int(x) for x in re.findall(rb'tr\n16436 (\d+) [^\n]*"globalsprite_is_deadtalonite"', bt)]
-                c.check(bool(t_vals) and all(v == 5 for v in t_vals),
-                        "%s.BCS Talonite threshold is >5 (%s)" % (area_bcs, t_vals or "none"))
+                c.check(bool(t_vals) and all(v == 4 for v in t_vals),
+                        "%s.BCS Talonite threshold is >4 (%s)" % (area_bcs, t_vals or "none"))
         bt_8001 = c.script("LDGNDEL2")
         if bt_8001:
             s1_vals = [int(x) for x in re.findall(rb'tr\n16436 (\d+) [^\n]*"globalsprite_is_dead8001_salamanders"', bt_8001)]

@@ -235,6 +235,7 @@ DEFINE_ACTION_FUNCTION cie_main_disable_fillers BEGIN
       LPF cie_disable_actor_at INT_VAR tx = 2604 ty = 1358 STR_VAR guard_prefix = ~CIE4~ END // BEETBOMB (Bombadier Beetle 24)
       LPF cie_disable_actor_at INT_VAR tx = 649 ty = 1976 STR_VAR guard_prefix = ~CIE4~ END // TALONAM (Talonite Priest 1)
       LPF cie_disable_actor_at INT_VAR tx = 1256 ty = 1920 STR_VAR guard_prefix = ~CIE4~ END // TALONAF (Talonite Priestess 3)
+      LPF cie_disable_actor_at INT_VAR tx = 1274 ty = 1989 STR_VAR guard_prefix = ~CIE4~ END // DWTALONM (Talonite Priest 4)
       LPF cie_disable_actor_at INT_VAR tx = 1375 ty = 1895 STR_VAR guard_prefix = ~CIE4~ END // TROLLT (Troll 205)
       LPF cie_disable_actor_at INT_VAR tx = 654 ty = 677 STR_VAR guard_prefix = ~CIE4~ END // TROLL (Troll 2)
       LPF cie_disable_actor_at INT_VAR tx = 582 ty = 1159 STR_VAR guard_prefix = ~CIE4~ END // TROLL (Troll 9)
@@ -321,6 +322,7 @@ DEFINE_ACTION_FUNCTION cie_main_disable_fillers BEGIN
       LPF cie_disable_actor_at INT_VAR tx = 3310 ty = 1175 STR_VAR guard_prefix = ~CIE4~ END // YUAEWBL (Yuan-ti Elite 13)
       LPF cie_disable_actor_at INT_VAR tx = 3320 ty = 2668 STR_VAR guard_prefix = ~CIE4~ END // YUAEWBO (Yuan-ti Elite Add 2)
       LPF cie_disable_actor_at INT_VAR tx = 2831 ty = 1269 STR_VAR guard_prefix = ~CIE4~ END // YUAEWBO (Yuan-ti Elite Add 4)
+      LPF cie_disable_actor_at INT_VAR tx = 3223 ty = 1903 STR_VAR guard_prefix = ~CIE4~ END // DWYUAN0 (Yuan-ti Priest 2)
     BUT_ONLY
   END
   ACTION_IF FILE_EXISTS_IN_GAME ~ar5001.are~ BEGIN
@@ -414,6 +416,10 @@ DEFINE_ACTION_FUNCTION cie_main_disable_fillers BEGIN
   END
   ACTION_IF FILE_EXISTS_IN_GAME ~ar5104.are~ BEGIN
     COPY_EXISTING ~ar5104.are~ ~override~
+      LPF cie_disable_actor_at INT_VAR tx = 644 ty = 520 STR_VAR guard_prefix = ~CIE4~ END // SDELFCL (Cleric_0)
+      LPF cie_disable_actor_at INT_VAR tx = 669 ty = 550 STR_VAR guard_prefix = ~CIE4~ END // SDELFWZ1 (Wizard_0)
+      LPF cie_disable_actor_at INT_VAR tx = 516 ty = 378 STR_VAR guard_prefix = ~CIE4~ END // DWSDEL0 (Wizard_1)
+      LPF cie_disable_actor_at INT_VAR tx = 777 ty = 378 STR_VAR guard_prefix = ~CIE4~ END // DWSDEL1 (Wizard_2)
       LPF cie_disable_actor_at INT_VAR tx = 615 ty = 577 STR_VAR guard_prefix = ~CIE4~ END // SDELFSW5 (Sword_0)
       LPF cie_disable_actor_at INT_VAR tx = 722 ty = 533 STR_VAR guard_prefix = ~CIE4~ END // SDELFSW5 (Sword_1)
     BUT_ONLY
@@ -455,9 +461,6 @@ DEFINE_ACTION_FUNCTION cie_main_disable_fillers BEGIN
   END
   ACTION_IF FILE_EXISTS_IN_GAME ~ar6002.are~ BEGIN
     COPY_EXISTING ~ar6002.are~ ~override~
-      LPF cie_disable_actor_at INT_VAR tx = 2349 ty = 1727 STR_VAR guard_prefix = ~CIE4~ END // ORCEWBOW (Orc Elite 1)
-      LPF cie_disable_actor_at INT_VAR tx = 2401 ty = 1776 STR_VAR guard_prefix = ~CIE4~ END // ORCEWBOW (Orc Elite 3)
-      LPF cie_disable_actor_at INT_VAR tx = 1895 ty = 1945 STR_VAR guard_prefix = ~CIE4~ END // ORCEWBOW (Orc Elite 5)
       LPF cie_disable_actor_at INT_VAR tx = 2401 ty = 1193 STR_VAR guard_prefix = ~CIE4~ END // ORCEWBOW (Orc Elite 7)
       LPF cie_disable_actor_at INT_VAR tx = 726 ty = 1627 STR_VAR guard_prefix = ~CIE4~ END // ORCEWBOW (Orc Elite 9)
       LPF cie_disable_actor_at INT_VAR tx = 478 ty = 1807 STR_VAR guard_prefix = ~CIE4~ END // ORCEWBOW (Orc Elite 11)
@@ -465,7 +468,6 @@ DEFINE_ACTION_FUNCTION cie_main_disable_fillers BEGIN
       LPF cie_disable_actor_at INT_VAR tx = 2662 ty = 1575 STR_VAR guard_prefix = ~CIE4~ END // NEOOROG (Neo Orog 5)
       LPF cie_disable_actor_at INT_VAR tx = 2194 ty = 1264 STR_VAR guard_prefix = ~CIE4~ END // NEOOROG (Neo Orog 8)
       LPF cie_disable_actor_at INT_VAR tx = 801 ty = 1882 STR_VAR guard_prefix = ~CIE4~ END // NEOOROG (Neo Orog 11)
-      LPF cie_disable_actor_at INT_VAR tx = 1986 ty = 1713 STR_VAR guard_prefix = ~CIE4~ END // NEOOROGE (Neo Orog Elite 2)
       LPF cie_disable_actor_at INT_VAR tx = 1654 ty = 1108 STR_VAR guard_prefix = ~CIE4~ END // NEOOROGE (Neo Orog Elite 4)
       LPF cie_disable_actor_at INT_VAR tx = 1752 ty = 1239 STR_VAR guard_prefix = ~CIE4~ END // NEOOROGE (Neo Orog Elite 6)
       LPF cie_disable_actor_at INT_VAR tx = 792 ty = 1784 STR_VAR guard_prefix = ~CIE4~ END // NEOOROGE (Neo Orog Elite 8)
@@ -477,12 +479,7 @@ DEFINE_ACTION_FUNCTION cie_main_disable_fillers BEGIN
       LPF cie_disable_actor_at INT_VAR tx = 1813 ty = 1821 STR_VAR guard_prefix = ~CIE4~ END // ORCEWBOW (Orc Elite)
       LPF cie_disable_actor_at INT_VAR tx = 2158 ty = 1668 STR_VAR guard_prefix = ~CIE4~ END // ORCEWBOW (Orc Elite)
       LPF cie_disable_actor_at INT_VAR tx = 1839 ty = 1620 STR_VAR guard_prefix = ~CIE4~ END // ORCEWBOW (Orc Elite)
-      LPF cie_disable_actor_at INT_VAR tx = 631 ty = 991 STR_VAR guard_prefix = ~CIE4~ END // DROWVAN (Drow Vanguard)
-      LPF cie_disable_actor_at INT_VAR tx = 2379 ty = 1420 STR_VAR guard_prefix = ~CIE4~ END // NEOOROGG (Neo Orog General)
-      LPF cie_disable_actor_at INT_VAR tx = 696 ty = 1878 STR_VAR guard_prefix = ~CIE4~ END // NEOOROGG (Neo Orog General)
       LPF cie_disable_actor_at INT_VAR tx = 923 ty = 1371 STR_VAR guard_prefix = ~CIE4~ END // NEOOROGG (Neo Orog General)
-      LPF cie_disable_actor_at INT_VAR tx = 2525 ty = 755 STR_VAR guard_prefix = ~CIE4~ END // DROWVAN (Drow Vanguard)
-      LPF cie_disable_actor_at INT_VAR tx = 1733 ty = 734 STR_VAR guard_prefix = ~CIE4~ END // DROWVAN (Drow Vanguard)
       LPF cie_disable_actor_at INT_VAR tx = 2385 ty = 1740 STR_VAR guard_prefix = ~CIE4~ END // ORCEWBOW (Orc Elite 2)
       LPF cie_disable_actor_at INT_VAR tx = 1870 ty = 1923 STR_VAR guard_prefix = ~CIE4~ END // ORCEWBOW (Orc Elite 4)
       LPF cie_disable_actor_at INT_VAR tx = 2136 ty = 1300 STR_VAR guard_prefix = ~CIE4~ END // ORCEWBOW (Orc Elite 8)
@@ -496,6 +493,21 @@ DEFINE_ACTION_FUNCTION cie_main_disable_fillers BEGIN
       LPF cie_disable_actor_at INT_VAR tx = 2046 ty = 1017 STR_VAR guard_prefix = ~CIE4~ END // NEOOROG (Neo Orog R3)
       LPF cie_disable_actor_at INT_VAR tx = 1923 ty = 1655 STR_VAR guard_prefix = ~CIE4~ END // NEOOROGE (Neo Orog Elite R5)
       LPF cie_disable_actor_at INT_VAR tx = 2229 ty = 1665 STR_VAR guard_prefix = ~CIE4~ END // ORCEWBOW (Orc Elite)
+      // Drow caster-cluster rebalance: replace 16 clone casters with 3 signature bridge commanders + 2 exit casters
+      LPF cie_disable_actor_at INT_VAR tx = 1825 ty = 1862 STR_VAR guard_prefix = ~CIE4~ END // DROWSOR (GNTEAM1)
+      LPF cie_disable_actor_at INT_VAR tx = 2287 ty = 1683 STR_VAR guard_prefix = ~CIE4~ END // DW2SOR (GNTEAM1)
+      LPF cie_disable_actor_at INT_VAR tx = 2032 ty = 1829 STR_VAR guard_prefix = ~CIE4~ END // DWDROW0 (GNTEAM1)
+      LPF cie_disable_actor_at INT_VAR tx = 2085 ty = 1812 STR_VAR guard_prefix = ~CIE4~ END // DWDW2S1 (GNTEAM1)
+      LPF cie_disable_actor_at INT_VAR tx = 730  ty = 1805 STR_VAR guard_prefix = ~CIE4~ END // DW2SSW (GNTEAM5M)
+      LPF cie_disable_actor_at INT_VAR tx = 2357 ty = 661  STR_VAR guard_prefix = ~CIE4~ END // DWDROW1 (GNTEAM7M)
+      LPF cie_disable_actor_at INT_VAR tx = 2295 ty = 643  STR_VAR guard_prefix = ~CIE4~ END // DWDROW2 (GNTEAM7M)
+      LPF cie_disable_actor_at INT_VAR tx = 2407 ty = 706  STR_VAR guard_prefix = ~CIE4~ END // DWDW2S2 (GNTEAM7M)
+      LPF cie_disable_actor_at INT_VAR tx = 1437 ty = 567  STR_VAR guard_prefix = ~CIE4~ END // DWDW2S3 (GNTEAM9M)
+      LPF cie_disable_actor_at INT_VAR tx = 1448 ty = 920  STR_VAR guard_prefix = ~CIE4~ END // DWDW2S4 (GNTEAM9)
+      LPF cie_disable_actor_at INT_VAR tx = 1567 ty = 892  STR_VAR guard_prefix = ~CIE4~ END // DWDW2S5 (GNTEAM9)
+      LPF cie_disable_actor_at INT_VAR tx = 730  ty = 1034 STR_VAR guard_prefix = ~CIE4~ END // DW2SSW (GNTEAM6M)
+      LPF cie_disable_actor_at INT_VAR tx = 777  ty = 1017 STR_VAR guard_prefix = ~CIE4~ END // DROWSPE (GNTEAM6M)
+      LPF cie_disable_actor_at INT_VAR tx = 823  ty = 1004 STR_VAR guard_prefix = ~CIE4~ END // DWDW2S0 (GNTEAM6M)
     BUT_ONLY
   END
   ACTION_IF FILE_EXISTS_IN_GAME ~ar6003.are~ BEGIN
@@ -682,6 +694,10 @@ DEFINE_ACTION_FUNCTION cie_main_disable_fillers BEGIN
       LPF cie_disable_actor_at INT_VAR tx = 1915 ty = 555 STR_VAR guard_prefix = ~CIE4~ END // YUAEWAX (Yuan-ti Elite 8)
       LPF cie_disable_actor_at INT_VAR tx = 1160 ty = 295 STR_VAR guard_prefix = ~CIE4~ END // YUAEWAX (Yuan-ti Elite 11)
       LPF cie_disable_actor_at INT_VAR tx = 2574 ty = 682 STR_VAR guard_prefix = ~CIE4~ END // YUAEWSW (Yuan-ti Elite 100)
+      LPF cie_disable_actor_at INT_VAR tx = 1080 ty = 1130 STR_VAR guard_prefix = ~CIE4~ END // DWYUAP3 (Yuan-ti Priest 3)
+      LPF cie_disable_actor_at INT_VAR tx = 1130 ty = 940  STR_VAR guard_prefix = ~CIE4~ END // DWYUAP4 (Yuan-ti Priest 4)
+      LPF cie_disable_actor_at INT_VAR tx = 1475 ty = 1000 STR_VAR guard_prefix = ~CIE4~ END // DWYUAP6 (Yuan-ti Priest 6)
+      LPF cie_disable_actor_at INT_VAR tx = 1455 ty = 1130 STR_VAR guard_prefix = ~CIE4~ END // DWYUAP7 (Yuan-ti Priest 7)
     BUT_ONLY
   END
   ACTION_IF FILE_EXISTS_IN_GAME ~ar7005.are~ BEGIN

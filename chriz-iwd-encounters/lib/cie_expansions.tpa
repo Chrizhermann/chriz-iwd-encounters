@@ -632,7 +632,7 @@ DEFINE_ACTION_FUNCTION cie_expansions BEGIN
 
   // CIE530: Blood-Moon Alpha (Apex Were-Jackal)
   COPY_EXISTING ~jklgtr.cre~ ~override/cie530.cre~
-    LPF cie500_set_core INT_VAR name_tra = 530 xp = 28000 hp = 180 ac = 0 - 6 thac0 = 1 apr = 3 str = 18 str_ex = 76 mr = 25 lvl1 = 19 STR_VAR s_ovr = ~EFJGAZE~ s_cls = EVAL ~%cie500_bersk_ai%~ END
+    LPF cie500_set_core INT_VAR name_tra = 530 xp = 34000 hp = 180 ac = 0 - 6 thac0 = 1 apr = 3 str = 18 str_ex = 76 mr = 25 lvl1 = 19 STR_VAR s_ovr = ~EFJGAZE~ s_cls = EVAL ~%cie500_bersk_ai%~ END
     SAY NAME1 @530
     SAY NAME2 @530
     ADD_CRE_ITEM ~S1-20M3~ #0 #0 #0 ~IDENTIFIED&UNDROPPABLE~ ~WEAPON1~ EQUIP
@@ -769,6 +769,18 @@ DEFINE_ACTION_FUNCTION cie_expansions BEGIN
       WRITE_SHORT 0x26 95
     BUT_ONLY
   END
+  ACTION_IF FILE_EXISTS_IN_GAME ~skaldar.cre~ BEGIN
+    COPY_EXISTING ~skaldar.cre~ ~override~
+      WRITE_LONG 0x14 15000
+    BUT_ONLY
+  END
+  ACTION_FOR_EACH gsh IN ~shamgn~ ~dwsham4~ BEGIN
+    ACTION_IF FILE_EXISTS_IN_GAME ~%gsh%.cre~ BEGIN
+      COPY_EXISTING ~%gsh%.cre~ ~override~
+        WRITE_LONG 0x14 6750
+      BUT_ONLY
+    END
+  END
 
   // 7. Thin generic filler, lower rest rates & gate AR9400.INI across Burial Isle & expansions
   ACTION_IF FILE_EXISTS_IN_GAME ~ar9300.are~ BEGIN
@@ -786,6 +798,10 @@ DEFINE_ACTION_FUNCTION cie_expansions BEGIN
       LPF cie500_disable_actor_at INT_VAR tx = 810  ty = 1580 END
       LPF cie500_disable_actor_at INT_VAR tx = 480  ty = 1230 END
       LPF cie500_disable_actor_at INT_VAR tx = 440  ty = 980  END
+      // Skaldar circle caster-cluster trim: 6 -> 3 shamans (Skaldar + 2 Ghost Shamans)
+      LPF cie500_disable_actor_at INT_VAR tx = 980  ty = 1090 END
+      LPF cie500_disable_actor_at INT_VAR tx = 1050 ty = 1050 END
+      LPF cie500_disable_actor_at INT_VAR tx = 1120 ty = 1010 END
     BUT_ONLY
   END
   ACTION_IF FILE_EXISTS_IN_GAME ~ar9400.are~ BEGIN
@@ -1268,6 +1284,9 @@ DEFINE_ACTION_FUNCTION cie_expansions BEGIN
       LPF cie500_disable_actor_at INT_VAR tx = 1680 ty = 765 END
       LPF cie500_disable_actor_at INT_VAR tx = 2698 ty = 1408 END
       LPF cie500_disable_actor_at INT_VAR tx = 3087 ty = 1417 END
+      // Gloomfrost GNTEAM3E caster-cluster trim: 5 -> 3 casters (2 Jackal Shamans + 1 Summoner)
+      LPF cie500_disable_actor_at INT_VAR tx = 2977 ty = 1676 END
+      LPF cie500_disable_actor_at INT_VAR tx = 3245 ty = 1926 END
     BUT_ONLY
   END
   ACTION_IF FILE_EXISTS_IN_GAME ~ar9801.are~ BEGIN
