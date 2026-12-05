@@ -461,6 +461,17 @@ def main():
                 excl, = struct.unpack_from("<H", sd, 0x1E)
                 c.check(sd[0x25] == 0 and (excl & 0x3FC0) == 0, "%s is Universal school without specialist exclusions" % spl)
 
+    # 120 / 125: Hold Person & Hold Animal op324 guard repair
+    if installed is None or 120 in installed or 125 in installed:
+        for spl, gen_val in (("SPPR208", 1), ("SPWI306", 1), ("SPPR989", 1), ("SPWM122", 1), ("SPPR305", 2)):
+            sd = res.get(spl, "SPL")
+            if sd:
+                rows = spl_effect_rows(sd)
+                bad_324 = [r for r in rows if r["opcode"] == 324 and r["resource"] == spl and (r["p2"] == 113 or r["save_type"] != 0)]
+                bad_175 = [r for r in rows if r["opcode"] == 175 and (r["p1"], r["p2"]) != (0, 2)]
+                c.check(not bad_324 and not bad_175,
+                        "%s has clean unconditional op324 guard and op175 Anyone target (gen!=%d)" % (spl, gen_val))
+
     # 200: priest preparation
     prepared = [n for n in res.names("BCS") if b"cie_self" in c.script(n)]
     scs_prepared = [n for n in prepared if c.is_caster(n)]

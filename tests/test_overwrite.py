@@ -20,7 +20,7 @@ spec.loader.exec_module(fixture)
 check = fixture.check
 WEIDU, REFERENCE, SCENARIO = sys.argv[1], Path(sys.argv[2]), sys.argv[3] if len(sys.argv) > 3 else "base"
 sys.argv[1:] = []
-COMPONENTS = [100, 110, 120, 200, 300, 310, 315, *range(320, 421, 10), 425, 426, 500]
+COMPONENTS = [100, 110, 120, 125, 200, 300, 310, 315, *range(320, 421, 10), 425, 426, 500]
 
 
 def word(data, offset):
@@ -161,6 +161,23 @@ class Overwrite(unittest.TestCase):
                     if word(d, fx) == 58:
                         struct.pack_into("<II", d, fx + 4, 0, 0)
             p.write_bytes(d)
+        for hname in ("sppr208", "spwi306", "sppr305", "sppr989", "spwm122"):
+            p = cls.ov / (hname + ".spl")
+            if p.exists():
+                d = bytearray(p.read_bytes())
+                ab_off, ab_cnt = long(d, 0x64), word(d, 0x68)
+                fx_off = long(d, 0x6a)
+                for a in range(ab_cnt):
+                    n, first = word(d, ab_off + a * 0x28 + 0x1e), word(d, ab_off + a * 0x28 + 0x20)
+                    for i in range(n):
+                        fx = fx_off + (first + i) * 0x30
+                        op = word(d, fx)
+                        if op == 324 and word(d, fx + 8) in (6, 8, 113):
+                            struct.pack_into("<II", d, fx + 4, 0, 113)
+                            struct.pack_into("<I", d, fx + 0x24, 1)
+                        elif op == 175:
+                            struct.pack_into("<II", d, fx + 4, 0, 3)
+                p.write_bytes(d)
         p = cls.ov / "ar9602.are"
         d = bytearray(p.read_bytes())
         actors_9602 = long(d, 0x54)
@@ -620,9 +637,17 @@ END
             self.assertTrue(any(r["opcode"] == 44 and r["p1"] == -3 for r in sp119_rows))
         self.assertIn("CIE_AR3301_SPAWN", (self.res.get("AR3301", "INI") or b"").decode("latin-1"))
         self.assertIn("CIE_AR9400_SPAWN", (self.res.get("AR9400", "INI") or b"").decode("latin-1"))
+        for hspl, expected_p2 in (("SPPR208", 6), ("SPWI306", 6), ("SPPR989", 6), ("SPWM122", 6), ("SPPR305", 8)):
+            hdata = self.res.get(hspl, "SPL")
+            self.assertIsNotNone(hdata, hspl)
+            hrows = check.spl_effect_rows(hdata)
+            self.assertFalse([r for r in hrows if r["opcode"] == 324 and r["resource"] == hspl and (r["p2"] == 113 or r["save_type"] != 0)], hspl)
+            self.assertEqual(len([r for r in hrows if r["opcode"] == 324 and r["resource"] == hspl and r["p2"] == expected_p2 and r["save_type"] == 0]), word(hdata, 0x68), hspl)
+            h175 = [r for r in hrows if r["opcode"] == 175]
+            self.assertTrue(h175 and all((r["p1"], r["p2"]) == (0, 2) for r in h175), hspl)
 
     def test_12_second_install(self):
-        before={n:self.res.get(n,"SPL") for n in ["CIEBELPR","CIEBELHA","CIEPOMRC","CIEPOMIL","CIELICIM","CIE5GHST","SPIN119","SPWI302","SPWI318"]}
+        before={n:self.res.get(n,"SPL") for n in ["CIEBELPR","CIEBELHA","CIEPOMRC","CIEPOMIL","CIELICIM","CIE5GHST","SPIN119","SPWI302","SPWI318","SPPR208","SPWI306","SPPR305","SPPR989","SPWM122"]}
         actors, scripts = self.actor_script_snapshot()
         self.install()
         self.test_01_no_warning_or_refusal()

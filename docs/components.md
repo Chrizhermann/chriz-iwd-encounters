@@ -180,6 +180,13 @@ Baldur's Gate caster-level and counterplay rules:
   Contingency (`SPWI617`), Spell Sequencer (`SPWI710`), Spell Trigger (`SPWI809`), Chain
   Contingency (`SPWI908`), and Wish (`SPWI919`) drop specialist-school restrictions on both
   the spell and teaching scrolls (`(Universal)` description).
+- **Hold Person & Hold Animal guard repair (also standalone hotfix `125`):** Priest Hold Person
+  (`SPPR208`), Wizard Hold Person (`SPWI306`), trap/special Hold Person (`SPPR989`, `SPWM122`),
+  and Hold Animal (`SPPR305`) remove EE Fixpack's broken `GENERAL != 0` save-gated `opcode 324`
+  guard (`parameter2 = 113`, which blocked paralysis whenever a target failed its save),
+  write a clean unconditional `GENERAL != HUMANOID` (`SPPR208`/`SPWI306`/`SPPR989`/`SPWM122`) or
+  `GENERAL != ANIMAL` (`SPPR305`) `opcode 324` guard (preserving any leading `SPLSTATE`
+  `HOLD_IMMUNITY` guard), and set `opcode 175` target parameters to `(0, 2)` (`Anyone`).
 
 ## 300: Belhifet's final fight
 

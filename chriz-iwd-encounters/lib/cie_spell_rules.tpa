@@ -133,6 +133,90 @@ BEGIN
   END
 END
 
+// Fix EE Fixpack's broken op324 p2=113 (GENERAL != 0) guard on IWD Hold Person / Hold Animal
+// spells and normalize op175 (Hold) to target=Anyone (p1=0, p2=2) behind an unconditional
+// SPLPROT GENERAL!=HUMANOID / GENERAL!=ANIMAL guard.
+DEFINE_ACTION_FUNCTION cie_fix_one_hold_spell
+  INT_VAR not_general_row = (0 - 1) row_general_ne_n = (0 - 1) row_splstate_eq = (0 - 1)
+  STR_VAR spell = ~~
+BEGIN
+  ACTION_IF (not_general_row >= 0) AND FILE_EXISTS_IN_GAME ~%spell%.spl~ BEGIN
+    COPY_EXISTING ~%spell%.spl~ ~override~
+      LPF cie_spl_valid RET valid reason END
+      PATCH_IF !valid BEGIN
+        PATCH_PRINT ~chriz-iwd-encounters: %spell%.spl left as it is (%reason%).~
+      END ELSE BEGIN
+        READ_LONG 0x64 ab_off
+        READ_SHORT 0x68 ab_cnt
+        FOR (a = 0; a < ab_cnt; ++a) BEGIN
+          READ_LONG 0x64 ab_off
+          READ_LONG 0x6a fx_off
+          READ_SHORT (ab_off + a * 0x28 + 0x1e) n
+          READ_SHORT (ab_off + a * 0x28 + 0x20) first
+          FOR (i = n - 1; i >= 0; --i) BEGIN
+            SET fx = fx_off + (first + i) * 0x30
+            READ_SHORT fx op
+            READ_LONG (fx + 0x08) ep2
+            READ_ASCII (fx + 0x14) eres (8) NULL
+            PATCH_IF (op = 324) AND (~%eres%~ STRING_EQUAL_CASE ~%spell%~)
+                     AND ((ep2 = not_general_row) OR ((row_general_ne_n >= 0) AND (ep2 = row_general_ne_n))) BEGIN
+              LPF cie_spl_delete_effect INT_VAR index = (first + i) END
+            END
+          END
+          READ_LONG 0x64 ab_off
+          READ_LONG 0x6a fx_off
+          READ_SHORT (ab_off + a * 0x28 + 0x1e) n
+          READ_SHORT (ab_off + a * 0x28 + 0x20) first
+          SET ins_pos = 0
+          SET scan = 1
+          WHILE (ins_pos < n) AND scan BEGIN
+            SET fx = fx_off + (first + ins_pos) * 0x30
+            READ_SHORT fx op
+            READ_LONG (fx + 0x08) ep2
+            PATCH_IF (op = 324) AND (row_splstate_eq >= 0) AND (ep2 = row_splstate_eq) BEGIN
+              SET ins_pos += 1
+            END ELSE BEGIN
+              SET scan = 0
+            END
+          END
+          LPF cie_spl_insert_effect INT_VAR ability = a position = ins_pos opcode = 324 target = 2 power = 0
+            parameter1 = 0 parameter2 = not_general_row timing = 0 resist_dispel = 0 duration = 0
+            savingthrow = 0 STR_VAR resource = EVAL ~%spell%~ END
+          READ_LONG 0x64 ab_off
+          READ_LONG 0x6a fx_off
+          READ_SHORT (ab_off + a * 0x28 + 0x1e) n
+          READ_SHORT (ab_off + a * 0x28 + 0x20) first
+          FOR (i = 0; i < n; ++i) BEGIN
+            SET fx = fx_off + (first + i) * 0x30
+            READ_SHORT fx op
+            PATCH_IF (op = 175) BEGIN
+              WRITE_LONG (fx + 0x04) 0
+              WRITE_LONG (fx + 0x08) 2
+            END
+          END
+        END
+      END
+    BUT_ONLY
+  END
+END
+
+DEFINE_ACTION_FUNCTION cie_fix_hold_spells BEGIN
+  LAF cie_splprot_row INT_VAR stat = 0x10b value = 1 relation = 5 RET row_not_humanoid = row END
+  LAF cie_splprot_row INT_VAR stat = 0x10b value = 2 relation = 5 RET row_not_animal = row END
+  LAF cie_splprot_row INT_VAR stat = 0x10b value = (0 - 1) relation = 5 RET row_general_ne_n = row END
+  LAF cie_splprot_row INT_VAR stat = 0x112 value = (0 - 1) relation = 1 RET row_splstate_eq = row END
+
+  ACTION_FOR_EACH hspl IN ~SPPR208~ ~SPWI306~ ~SPPR989~ ~SPWM122~ BEGIN
+    LAF cie_fix_one_hold_spell
+      INT_VAR not_general_row = row_not_humanoid row_general_ne_n = row_general_ne_n row_splstate_eq = row_splstate_eq
+      STR_VAR spell = EVAL ~%hspl%~ END
+  END
+  LAF cie_fix_one_hold_spell
+    INT_VAR not_general_row = row_not_animal row_general_ne_n = row_general_ne_n row_splstate_eq = row_splstate_eq
+    STR_VAR spell = ~SPPR305~ END
+  PRINT ~chriz-iwd-encounters: Hold Person and Hold Animal op324 creature-type guards repaired.~
+END
+
 DEFINE_ACTION_FUNCTION cie_spell_rules BEGIN
   // 1. BG caster-level Dispel / Remove Magic + Nishruu/Hakeashar SPECIFIC=25
   LAF cie_patch_dispel_spell INT_VAR keep_p1 = 0 p2_mode = 0x00020001 STR_VAR spell = ~SPWI302~ END
@@ -465,5 +549,8 @@ DEFINE_ACTION_FUNCTION cie_spell_rules BEGIN
     END
   END
 
-  PRINT ~chriz-iwd-encounters: BG spell rules applied (caster-level dispels, Minor Spell Deflection L1-4, non-stacking buffs, AoE Mirror Image bypass, logical immunities, Universal utility schools).~
+  // 7. Repair Hold Person and Hold Animal broken by EE Fixpack's op324 p2=113 clone
+  LAF cie_fix_hold_spells END
+
+  PRINT ~chriz-iwd-encounters: BG spell rules applied (caster-level dispels, Minor Spell Deflection L1-4, non-stacking buffs, AoE Mirror Image bypass, logical immunities, Universal utility schools, Hold Person/Animal fix).~
 END

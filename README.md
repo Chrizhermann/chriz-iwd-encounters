@@ -39,8 +39,9 @@ for **[Chriz Easy IWD](https://bg.chrizfader.org/iwd)**
   - Limits Minor Spell Deflection to levels 1–4 so *Breach* and *Pierce Magic* bypass it cleanly.
   - Prevents Spirit Armor / Mirror Image / Reflected Image stacking and lets AoE damage bypass
     Mirror Image.
-  - Adds logical Web, Grease, Stinking Cloud, Spook, and Horror immunities and gives
-    sequencers/contingencies/Wish the Universal school.
+  - Adds logical Web, Grease, Stinking Cloud, Spook, and Horror immunities, gives
+    sequencers/contingencies/Wish the Universal school, and repairs Hold Person/Hold Animal broken
+    by EE Fixpack (also available standalone via `125`).
 - **SCS Caster Repairs & Priest Sight-Prebuffs (`100` & `200`):**
   - Restores AI on broken Shadowed Elven Clerics (`SDELFCH2`) and removes/reorders overriding
     melee scripts on shamans and wizards (`100`).
@@ -70,7 +71,8 @@ for **[Chriz Easy IWD](https://bg.chrizfader.org/iwd)**
 |---:|---|
 | `100` | **SCS Caster-AI Repairs:** Restores AI on broken Shadowed Elven Clerics (`SDELFCH2`) and removes/reorders overriding melee blocks (`GNMMGSGH`, `GNTRPM1`/`CIETMWK`, SCS general AI) above caster scripts. |
 | `110` | **Crossmod Banter Guard:** Rewrites slot-to-slot `Interact` blocks in `baldur.bcs` so both partners must be alive and in the same area while preserving exact random roll weights. |
-| `120` | **Baldur's Gate Spell Rules & Fixes:** BG caster-level Dispels, Minor Spell Deflection L1–4, non-stacking Mirror/Reflected/Spirit Armor, AoE Mirror Image bypass, logical Web/Grease/Stinking Cloud/Spook/Horror immunities, Universal schools. |
+| `120` | **Baldur's Gate Spell Rules & Fixes:** BG caster-level Dispels, Minor Spell Deflection L1–4, non-stacking Mirror/Reflected/Spirit Armor, AoE Mirror Image bypass, logical Web/Grease/Stinking Cloud/Spook/Horror immunities, Universal schools, Hold Person/Animal fix. |
+| `125` | **Hold Person & Hold Animal Hotfix:** Idempotent repair component for existing installations—removes EE Fixpack's broken `GENERAL != 0` `opcode 324` guard on `SPPR208`, `SPWI306`, `SPPR989`, `SPWM122`, and `SPPR305`. |
 | `200` | **Enemy Priest Sight-Preparation:** Enemy priests cast a memorized self-protection on Core Rules (SCS precasts from Hard up; unhooked `SHELFPS1`/`CAJSHA1M` from Core up) and a group blessing from Hard/Insane up. |
 | `300` | **Belhifet's Final Fight:** Restores `0xE256` `BELHIFET` sprite & voices, Poquelin shockwave dispel, Lv-26 Abjuration Dispel Magic (`CIEBELDI`), Lv 1–3 spell immunity, `+2` weapon threshold, wave pacing, and teleport fix. |
 | `310` | **Yxunomei & Her Temple:** `235` HP Chapter-2 boss overhaul (replaces infinite PFMW/Stoneskin/Animate Dead loops with 1× opening PFMW, `<50%` HP six-armed *Improved Haste* + *Blade Barrier* backline jump, Heartstone *True Sight*, 40s *Cloudkill*, Lv-11 *Remove Magic*, and defiled Histachii calls), 2 Yuan-ti mages + champions + Hard/Insane elites, party-only pentagram traps. |

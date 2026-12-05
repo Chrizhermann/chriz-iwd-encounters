@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.3.7 (2026-12-05)
+
+- **120 & 125 (Hold Person & Hold Animal EE Fixpack repair):**
+  - **Root cause fixed:** EE Fixpack Beta 2's `paralyzation_fixes.tph` cloned `opcode 175` (`parameter1 = 0, parameter2 = 2` on IWD:EE) into a save-gated `opcode 324` (`parameter2 = 113` `GENERAL != 0`) guard on `SPPR208` (Priest *Hold Person*), `SPWI306` (Wizard *Hold Person*), `SPPR989`, and `SPPR305` (*Hold Animal*), causing every creature that failed its saving throw to immediately become immune to the spell (`0%` success rate) and adding a redundant saved `p2 = 113` guard to `SPWM122`.
+  - **Clean repair (`cie_fix_hold_spells`):** Strips `parameter2 = 113` and prior creature-type `opcode 324` guards, writes a clean unconditional `GENERAL != HUMANOID` (`SPPR208`/`SPWI306`/`SPPR989`/`SPWM122`) or `GENERAL != ANIMAL` (`SPPR305`) `opcode 324` guard after any `SPLSTATE` `HOLD_IMMUNITY` guard, and normalizes `opcode 175` to `(0, 2)` (`Anyone`) while keeping all level headers and `cdtweaks` save penalties intact.
+  - **Standalone hotfix (`125`, `chriz-iwd-encounters-hold-spells-hotfix`):** Idempotent additive repair component for existing `Chriz Easy IWD` (`0.1.1`–`0.1.27`) and standalone installations.
+
 ## v0.3.6 (2026-11-30)
 
 - **420 & 426 (Full-campaign 3-layer caster-cluster rebalance, `AR6002` Drow First-Bridge remix & Ch. 1–6 XP parity):**
